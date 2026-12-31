@@ -17,6 +17,8 @@ schemars = ["dep:schemars"]
 
 [dependencies]
 serde.workspace = true
+shellexpand.workspace = true
+smearor-commons-color.workspace = true
 smearor-theme-model.workspace = true
 thiserror.workspace = true
 
@@ -24,3 +26,6 @@ thiserror.workspace = true
 async-graphql = { workspace = true, optional = true }
 cynic = { workspace = true, optional = true }
 schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+toml.workspace = true
