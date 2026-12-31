@@ -1,0 +1,68 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.98.0"
+version = "0.1.0"
+license = "MIT"
+authors = ["Andreas Schaeffer <hanack@nooblounge.net>"]
+repository = "https://github.com/smearor/theme-manager"
+homepage = "https://smearor.io/"
+
+[workspace.dependencies]
+# workspace crates
+theme-manager-model = { path = "crates/model" }
+theme-manager-engine = { path = "crates/engine" }
+theme-manager-runtime = { path = "crates/runtime" }
+theme-manager-providers = { path = "crates/providers" }
+theme-manager-dbus = { path = "crates/dbus" }
+theme-manager-graphql = { path = "crates/graphql" }
+theme-manager-mcp = { path = "crates/mcp" }
+theme-manager-client = { path = "crates/client" }
+theme-manager-cli = { path = "crates/cli" }
+theme-manager-daemon = { path = "crates/daemon" }
+theme-manager-gtk = { path = "crates/gtk" }
+# smearor-commons (shared primitives)
+smearor-commons-daemon = { git = "https://github.com/smearor/smearor-commons.git", features = ["tokio", "tracing-subscriber"] }
+smearor-commons-color = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-xdg = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-theme-model = { git = "https://github.com/smearor/smearor-theme.git" }
+# core
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+miette = "7.6"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4.6", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+shellexpand = "3"
+# interfaces (Phase 3)
+async-graphql = "7"
+async-graphql-axum = "7"
+axum = "0.8"
+zbus = { version = "6.6", default-features = false }
+zvariant = "6"
+rmcp = { version = "3.5", features = ["server", "macros", "schemars", "transport-io", "transport-streamable-http-server"] }
+schemars = "1"
+# client + cli (Phase 3)
+cynic = "3"
+graphql-ws-client = "0.11"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+tokio-tungstenite = "0.28"
+clap_complete = "4.6"
+xdg = "3"
+# providers (Phase 2, 5, 8)
+process-manager-client = { git = "https://github.com/smearor/smearor-wrot-process-manager.git" }
+wallpaper-engine-client = { git = "https://github.com/smearor/wallpaper-engine-rs.git" }
+hyprland-ctl-client = { git = "https://github.com/smearor/hyprland-ctl-rs.git" }
+ashpd = "0.12"
+# ui (Phase 7)
+gtk4 = { version = "0.11", features = ["v4_20"] }
+glib = "0.22"
+smearor-theme = { git = "https://github.com/smearor/smearor-theme.git" }
+smearor-theme-dbus = { git = "https://github.com/smearor/smearor-theme.git" }
+fluent-bundle = "0.16"

@@ -1,0 +1,26 @@
+[package]
+name = "theme-manager-model"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Domain model of theme-managerd: Theme, ThemeFragment, StyleMode, ThemeCommand, DomainEvent and the snapshot vocabulary"
+
+[features]
+default = []
+async-graphql = ["dep:async-graphql"]
+cynic = ["dep:cynic"]
+schemars = ["dep:schemars"]
+
+[dependencies]
+serde.workspace = true
+smearor-theme-model.workspace = true
+thiserror.workspace = true
+
+# feature-gated wire integrations (Phase 3+)
+async-graphql = { workspace = true, optional = true }
+cynic = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
