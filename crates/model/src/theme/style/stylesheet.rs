@@ -23,6 +23,16 @@ pub enum StylesheetSource {
 }
 
 impl StylesheetSource {
+    /// The CSS text - `Inline` verbatim, `File` read at call time
+    /// (the apply-time read §2.3 assigns to the provider; edits land
+    /// on the next rollout, no watcher).
+    pub fn resolve(&self) -> std::io::Result<String> {
+        match self {
+            StylesheetSource::Inline(css) => Ok(css.clone()),
+            StylesheetSource::File(path) => std::fs::read_to_string(path),
+        }
+    }
+
     /// Normalizes `~` and `~user` prefixes via `shellexpand`.
     fn file(path: &str) -> Self {
         Self::File(PathBuf::from(shellexpand::tilde(path).into_owned()))
@@ -67,6 +77,7 @@ impl<'de> Deserialize<'de> for StylesheetSource {
 mod tests {
     use super::StylesheetSource;
     use std::path::PathBuf;
+    use tempfile::NamedTempFile;
 
     #[test]
     fn plain_string_is_a_file() {
@@ -89,6 +100,20 @@ mod tests {
             .map(|w: Wrapper| w.value)
             .expect("parse");
         assert!(matches!(source, StylesheetSource::Inline(_)));
+    }
+
+    #[test]
+    fn inline_resolves_verbatim() {
+        let css = StylesheetSource::Inline("window { color: red }".to_string()).resolve().expect("inline");
+        assert_eq!(css, "window { color: red }");
+    }
+
+    #[test]
+    fn file_resolves_at_call_time() {
+        let file = NamedTempFile::new().expect("tempfile");
+        std::fs::write(file.path(), "window { color: blue }").expect("write");
+        let css = StylesheetSource::File(file.path().to_path_buf()).resolve().expect("read");
+        assert_eq!(css, "window { color: blue }");
     }
 
     #[derive(serde::Deserialize)]
