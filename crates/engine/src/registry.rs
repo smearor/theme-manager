@@ -1,4 +1,5 @@
 use crate::EngineError;
+use crate::Load;
 use crate::config::ThemesFile;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -30,11 +31,6 @@ impl ThemeRegistry {
         Ok(Self { themes: map })
     }
 
-    /// Loads `themes.toml` and builds the registry.
-    pub fn load(path: impl AsRef<Path>) -> Result<Self, EngineError> {
-        Self::new(ThemesFile::load(path)?.themes)
-    }
-
     /// The theme under `name`.
     pub fn get(&self, name: &ThemeName) -> Option<&Theme> {
         self.themes.get(name)
@@ -53,5 +49,12 @@ impl ThemeRegistry {
     /// `true` when no theme is registered.
     pub fn is_empty(&self) -> bool {
         self.themes.is_empty()
+    }
+}
+
+impl Load for ThemeRegistry {
+    /// Loads `themes.toml` and builds the registry.
+    fn load(path: impl AsRef<Path>) -> Result<Self, EngineError> {
+        Self::new(ThemesFile::load(path)?.themes)
     }
 }
