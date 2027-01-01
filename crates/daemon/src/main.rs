@@ -18,13 +18,16 @@ use miette::miette;
 use smearor_commons_daemon::AuthToken;
 use smearor_commons_daemon::init_tracing;
 use smearor_commons_daemon::sd_notify;
+use smearor_commons_daemon::spawn_interface;
 use smearor_commons_daemon::wait_for_shutdown_and_stopping;
 use smearor_commons_xdg::AppDirs;
 use std::path::PathBuf;
+use theme_manager_dbus::DbusInterface;
 use theme_manager_engine::APP_NAME;
 use theme_manager_engine::CONFIG_FILE_NAME;
 use theme_manager_engine::Config;
 use theme_manager_engine::Engine;
+use theme_manager_graphql::GraphqlInterface;
 use theme_manager_graphql::InterfaceAuth;
 use theme_manager_model::ThemeName;
 use theme_manager_providers::ProviderRegistry;
@@ -69,9 +72,6 @@ fn main() -> miette::Result<()> {
     } else {
         None
     };
-    if args.dbus.is_some() {
-        warn!("--dbus is declared but the D-Bus interface lands in phase 3");
-    }
     if args.mcp_listen.is_some() {
         warn!("--mcp-listen is declared but the MCP server lands in phase 3");
     }
@@ -82,12 +82,12 @@ fn main() -> miette::Result<()> {
         // Like the runtime below: a failed serve (e.g. address in use)
         // is logged, not propagated - the daemon keeps its engine.
         if let (Some(addr), Some(auth)) = (args.graphql_listen, interface_auth) {
-            let serve_handle = handle.clone();
-            tokio::spawn(async move {
-                if let Err(error) = theme_manager_graphql::serve(serve_handle, addr, auth).await {
-                    warn!(%error, "GraphQL server failed");
-                }
-            });
+            spawn_interface(GraphqlInterface::new(handle.clone(), addr, auth));
+        }
+        // `io.smearor.ThemeManager1` on the session bus - a missing
+        // bus or a taken name logs, the daemon keeps its engine.
+        if let Some(bus_name) = &args.dbus {
+            spawn_interface(DbusInterface::new(handle.clone(), bus_name.clone()));
         }
         // The configured default theme is applied before READY=1, so
         // `systemctl start` returns with the theme rolled out. A

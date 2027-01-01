@@ -23,3 +23,11 @@ pub struct ThemeSnapshot {
     /// The most recent rollout including per-provider reports.
     pub last_apply: Option<ApplyReport>,
 }
+
+impl ThemeSnapshot {
+    /// The configured theme names - the `AvailableThemes`
+    /// projection in name order.
+    pub fn theme_names(&self) -> Vec<ThemeName> {
+        self.themes.iter().map(|info| info.name.clone()).collect()
+    }
+}

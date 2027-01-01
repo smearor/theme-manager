@@ -17,6 +17,7 @@
 
 mod api;
 mod error;
+mod graphql_interface;
 mod schema;
 mod serve;
 
@@ -26,6 +27,7 @@ pub use api::EventKind;
 pub use api::InterfaceAuth;
 pub use api::ThemeEvent;
 pub use error::GraphqlError;
+pub use graphql_interface::GraphqlInterface;
 pub use schema::MutationRoot;
 pub use schema::QueryRoot;
 pub use schema::SubscriptionRoot;

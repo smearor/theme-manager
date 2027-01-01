@@ -1,7 +1,6 @@
 use crate::Confirmed;
 use crate::DispatchError;
 use crate::ThemeManagerEnvelope;
-use smearor_commons_daemon::CommandEnvelope;
 use smearor_commons_daemon::RuntimeHandle;
 use theme_manager_model::DomainEvent;
 use theme_manager_model::ThemeCommand;
@@ -58,19 +57,12 @@ impl ThemeManagerHandle {
     /// carries the rejected command back, boxed to keep `Result`
     /// small.
     pub async fn send_command(&self, command: ThemeCommand) -> Result<(), Box<SendError<ThemeCommand>>> {
-        let (envelope, _ack) = CommandEnvelope::new(command);
-        self.inner.send_command(envelope).await.map_err(|error| Box::new(SendError(error.0.command)))
+        self.inner.send_enveloped(command).await
     }
 
     /// Non-blocking variant of [`Self::send_command`].
     pub fn try_send_command(&self, command: ThemeCommand) -> Result<(), Box<TrySendError<ThemeCommand>>> {
-        let (envelope, _ack) = CommandEnvelope::new(command);
-        self.inner.try_send_command(envelope).map_err(|error| {
-            Box::new(match *error {
-                TrySendError::Full(envelope) => TrySendError::Full(envelope.command),
-                TrySendError::Closed(envelope) => TrySendError::Closed(envelope.command),
-            })
-        })
+        self.inner.try_send_enveloped(command)
     }
 
     /// Sends `command` and waits for the runtime's acknowledgement:

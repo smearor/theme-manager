@@ -57,6 +57,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `theme-managerd --graphql-listen`: binds the GraphQL endpoint;
   the ephemeral `AuthToken` (64-hex, mode 0600) is written to
   `$XDG_RUNTIME_DIR/theme-manager/auth.token` for interface clients.
+- `crates/dbus` (Phase 3.2): `io.smearor.ThemeManager1` on the
+  session bus (zbus 6) under the `--dbus NAME` flag's well-known
+  name at `/io/smearor/ThemeManager`. Methods mirror the GraphQL
+  mutations - `ListThemes`/`DescribeTheme` return the `a{sv}`
+  `ThemeInfo` dicts, `SetTheme` confirms on `ThemeApplied`,
+  `PreviewTheme` returns the `ApplyPlan` dict, `SetTargetMode`/
+  `ClearTargetOverrides`/`SetFollowEnabled`/`Reload` confirm on
+  their events. Properties `CurrentTheme`/`AvailableThemes`/
+  `EffectiveMode`/`FollowEnabled` (rw)/`Targets` project the
+  snapshot with `PropertiesChanged` emitted per snapshot diff;
+  signals `ThemeChanged`, `ThemeApplied(report)` and
+  `FollowDerived(colors)` forward the domain events, the synthetic
+  `ThemeEventsLagged` reports broadcast drops. `ProviderStatus`
+  gained `Display`/`FromStr` for the string wire vocabulary;
+  `BusName` (validated well-known name, lives in
+  `smearor-commons-daemon` alongside `AuthToken`, re-exported via
+  `theme-manager-model`) types the `--dbus NAME` override end to
+  end - malformed names fail at clap parse. The `a{sv}` dict
+  projections live in `theme-manager-model` as `SvDict` behind the
+  new `zbus` feature gate (next to the `async-graphql`/`schemars`
+  gates): `From<&ThemeInfo>`/`From<&ApplyPlan>`/`From<&ApplyReport>`
+  build the wire dicts, `Type`/`Serialize` passthrough keeps the
+  `a{sv}` signature. Both interface crates expose `DaemonInterface`
+  adapters (`DbusInterface`/`GraphqlInterface` - commons
+  `smearor-commons-daemon`): `spawn_interface` in `main` replaces
+  the hand-rolled spawn-and-warn shells; a failed interface logs and
+  the engine keeps running. The broadcast/`watch` forwarding shell
+  moved to commons too: `ThemeManagerService` implements
+  `EventSink` + `SnapshotDiff`, `run_on` delegates to the
+  `run_with_snapshots` default driver - the per-crate
+  `emit_signal`/`emit_lagged`/`emit_properties_changed` free
+  functions are trait methods now. `send_command`/`try_send_command`
+  delegate to commons' new
+  `RuntimeHandle::send_enveloped`/`try_send_enveloped` - the
+  `CommandEnvelope` wrap/unwrap lives in `smearor-commons-daemon`.
 - `theme-manager-model`'s `async-graphql` feature now carries the
   projection derives: `Enum` on `ProviderStatus`/`EffectiveMode`/
   `ProviderName`/`ThemeMode`, `SimpleObject` on `ApplyPlan`/

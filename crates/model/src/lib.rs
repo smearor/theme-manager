@@ -17,6 +17,9 @@ mod target;
 mod theme;
 mod validation;
 
+#[cfg(feature = "zbus")]
+mod sv_dict;
+
 pub use apply::ApplyContext;
 pub use apply::ApplyPlan;
 pub use apply::ApplyReport;
@@ -58,9 +61,13 @@ pub use theme::WallpaperFragment;
 pub use theme::WallpaperId;
 pub use validation::Validation;
 
+#[cfg(feature = "zbus")]
+pub use sv_dict::SvDict;
+
 // The Style1 wire vocabulary is shared, not duplicated: `ColorScheme`,
 // `NamedColors` and `StyleProperty` are re-exported so consumers bind
 // to the same types `smearor-theme` and `process-managerd` speak.
+pub use smearor_commons_daemon::BusName;
 pub use smearor_theme_model::ColorScheme;
 pub use smearor_theme_model::NamedColors;
 pub use smearor_theme_model::StyleProperty;

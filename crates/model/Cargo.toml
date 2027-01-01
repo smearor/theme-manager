@@ -14,12 +14,15 @@ default = []
 async-graphql = ["dep:async-graphql", "smearor-theme-model/async-graphql"]
 cynic = ["dep:cynic"]
 schemars = ["dep:schemars"]
+zbus = ["dep:zbus"]
 
 [dependencies]
 serde.workspace = true
+serde_json.workspace = true
 tracing.workspace = true
 shellexpand.workspace = true
 smearor-commons-color.workspace = true
+smearor-commons-daemon.workspace = true
 smearor-theme-model.workspace = true
 thiserror.workspace = true
 
@@ -27,6 +30,7 @@ thiserror.workspace = true
 async-graphql = { workspace = true, optional = true }
 cynic = { workspace = true, optional = true }
 schemars = { workspace = true, optional = true }
+zbus = { workspace = true, optional = true }
 
 [dev-dependencies]
 tempfile.workspace = true

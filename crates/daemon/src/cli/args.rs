@@ -2,6 +2,7 @@ use crate::cli::Commands;
 use clap::Parser;
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use theme_manager_model::BusName;
 
 /// Command line arguments for `theme-managerd`.
 #[derive(Debug, Parser)]
@@ -21,11 +22,11 @@ pub struct Args {
     #[arg(long, num_args = 0..=1, default_missing_value = "0.0.0.0:7280")]
     pub graphql_listen: Option<SocketAddr>,
     /// Expose `io.smearor.ThemeManager1` on the session bus under
-    /// NAME - bare `--dbus` uses the default `io.smearor.ThemeManager`.
+    /// NAME - bare `--dbus` uses the service's default `BUS_NAME`.
     /// A custom name lets a second daemon instance coexist with the
-    /// first (lands in phase 3).
-    #[arg(long, value_name = "NAME", num_args = 0..=1, default_missing_value = "io.smearor.ThemeManager")]
-    pub dbus: Option<String>,
+    /// first; the well-known name syntax is validated at parse.
+    #[arg(long, value_name = "NAME", num_args = 0..=1, default_missing_value = theme_manager_dbus::BUS_NAME)]
+    pub dbus: Option<BusName>,
     /// MCP listen address (streamable HTTP). Declared now, bound
     /// from phase 3 on; bare `--mcp-listen` binds `0.0.0.0:7290`.
     #[arg(long, num_args = 0..=1, default_missing_value = "0.0.0.0:7290")]
