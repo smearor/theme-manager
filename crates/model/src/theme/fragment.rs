@@ -3,7 +3,7 @@ use crate::ModelError;
 use crate::PortalFragment;
 use crate::ProviderName;
 use crate::StyleFragment;
-use crate::WallpaperRef;
+use crate::WallpaperFragment;
 use serde::Deserialize;
 use serde::Deserializer;
 use serde::Serialize;
@@ -27,7 +27,7 @@ pub enum ThemeFragment {
     /// `hyprland-ctld` keyword batch.
     Hyprland(HyprlandFragment),
     /// `wallpaperd` object activation.
-    Wallpaper(WallpaperRef),
+    Wallpaper(WallpaperFragment),
     /// xdg-desktop-portal `color-scheme` write.
     Portal(PortalFragment),
 }

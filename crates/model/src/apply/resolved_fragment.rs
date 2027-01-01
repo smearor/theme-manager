@@ -1,9 +1,9 @@
+use crate::HyprlandSet;
 use crate::PortalFragment;
 use crate::StyleSet;
-use crate::WallpaperRef;
+use crate::WallpaperFragment;
 use serde::Deserialize;
 use serde::Serialize;
-use std::collections::BTreeMap;
 
 /// The mode-resolved payload of a [`PlannedApply`](crate::PlannedApply)
 /// step - the planner has already selected dark vs. light and merged
@@ -13,10 +13,10 @@ use std::collections::BTreeMap;
 pub enum ResolvedFragment {
     /// Resolved style set for the `io.smearor.Style1` channel.
     Style(StyleSet),
-    /// Resolved keyword map for `hyprland-ctld`.
-    Hyprland(BTreeMap<String, String>),
+    /// Resolved keyword set for `hyprland-ctld`.
+    Hyprland(HyprlandSet),
     /// The `wallpaperd` reference to activate.
-    Wallpaper(WallpaperRef),
+    Wallpaper(WallpaperFragment),
     /// The portal `color-scheme` write.
     Portal(PortalFragment),
 }

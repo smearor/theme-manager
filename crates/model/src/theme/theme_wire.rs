@@ -8,7 +8,7 @@ use crate::Theme;
 use crate::ThemeFragment;
 use crate::ThemeMode;
 use crate::ThemeName;
-use crate::WallpaperRef;
+use crate::WallpaperFragment;
 use serde::Deserialize;
 use serde::Serialize;
 use serde::de::IgnoredAny;
@@ -34,7 +34,7 @@ pub(super) struct ThemeWire {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) hyprland: Option<HyprlandFragment>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(super) wallpaper: Option<WallpaperRef>,
+    pub(super) wallpaper: Option<WallpaperFragment>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) portal: Option<PortalFragment>,
     #[serde(default, skip_serializing_if = "ThemeWire::is_default")]

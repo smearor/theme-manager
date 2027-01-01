@@ -1,3 +1,4 @@
+mod dual_mode;
 mod fragment;
 mod hyprland;
 mod meta;
@@ -9,6 +10,7 @@ mod theme;
 mod theme_wire;
 mod wallpaper;
 
+pub use dual_mode::DualMode;
 pub use fragment::ThemeFragment;
 pub use hyprland::HyprlandFragment;
 pub use hyprland::HyprlandSet;
@@ -26,5 +28,5 @@ pub use style::StylesheetSource;
 pub use theme::Theme;
 pub use wallpaper::PlaylistId;
 pub use wallpaper::SceneId;
+pub use wallpaper::WallpaperFragment;
 pub use wallpaper::WallpaperId;
-pub use wallpaper::WallpaperRef;

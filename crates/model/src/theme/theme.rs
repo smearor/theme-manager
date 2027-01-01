@@ -58,7 +58,7 @@ impl Theme {
                 let payload = match fragment {
                     ThemeFragment::Style(fragment) => ResolvedFragment::Style(fragment.for_mode(effective_mode).clone()),
                     ThemeFragment::Hyprland(fragment) => ResolvedFragment::Hyprland(fragment.for_mode(effective_mode).clone()),
-                    ThemeFragment::Wallpaper(reference) => ResolvedFragment::Wallpaper(reference.clone()),
+                    ThemeFragment::Wallpaper(fragment) => ResolvedFragment::Wallpaper(fragment.clone()),
                     ThemeFragment::Portal(fragment) => ResolvedFragment::Portal(fragment.clone()),
                 };
                 PlannedApply {

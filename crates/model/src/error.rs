@@ -19,7 +19,7 @@ pub enum ModelError {
     MultipleFragmentKeys,
     /// `WallpaperRef` must select exactly one of scene/playlist/item.
     #[error("wallpaper fragment must select exactly one of scene, playlist, item")]
-    AmbiguousWallpaperRef,
+    AmbiguousWallpaperFragment,
     /// A `stylesheet` table carried neither `inline` nor `file`, or both.
     #[error("stylesheet must set exactly one of inline, file")]
     AmbiguousStylesheet,

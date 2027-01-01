@@ -34,6 +34,7 @@ pub use target::Label;
 pub use target::StyleMode;
 pub use target::TargetStatus;
 pub use target::ThemeTarget;
+pub use theme::DualMode;
 pub use theme::FollowConfig;
 pub use theme::HyprlandFragment;
 pub use theme::HyprlandSet;
@@ -51,8 +52,8 @@ pub use theme::ThemeInfo;
 pub use theme::ThemeMode;
 pub use theme::ThemeName;
 pub use theme::ThemePalette;
+pub use theme::WallpaperFragment;
 pub use theme::WallpaperId;
-pub use theme::WallpaperRef;
 
 // The Style1 wire vocabulary is shared, not duplicated: `ColorScheme`,
 // `NamedColors` and `StyleProperty` are re-exported so consumers bind
