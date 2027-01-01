@@ -1,0 +1,36 @@
+use crate::cli::Commands;
+use clap::Parser;
+use std::net::SocketAddr;
+use std::path::PathBuf;
+
+/// Command line arguments for `theme-managerd`.
+#[derive(Debug, Parser)]
+#[command(name = "theme-managerd", about = "Smearor theme manager daemon", version)]
+pub struct Args {
+    /// Path to `config.toml`. Defaults to the discovery order (§15):
+    /// `./`, the XDG config dir, then the packaged `/usr/share`
+    /// fallback; a fresh install seeds the XDG location.
+    #[arg(long)]
+    pub config: Option<PathBuf>,
+    /// Overrides the `themes.toml` location (wins over the config's
+    /// `themes_path` and the config-dir sibling).
+    #[arg(long)]
+    pub themes: Option<PathBuf>,
+    /// GraphQL listen address. Declared now, bound from phase 3 on;
+    /// bare `--graphql-listen` means the default `0.0.0.0:7280`.
+    #[arg(long, num_args = 0..=1, default_missing_value = "0.0.0.0:7280")]
+    pub graphql_listen: Option<SocketAddr>,
+    /// Expose `io.smearor.ThemeManager1` on the session bus under
+    /// NAME - bare `--dbus` uses the default `io.smearor.ThemeManager`.
+    /// A custom name lets a second daemon instance coexist with the
+    /// first (lands in phase 3).
+    #[arg(long, value_name = "NAME", num_args = 0..=1, default_missing_value = "io.smearor.ThemeManager")]
+    pub dbus: Option<String>,
+    /// MCP listen address (streamable HTTP). Declared now, bound
+    /// from phase 3 on; bare `--mcp-listen` binds `0.0.0.0:7290`.
+    #[arg(long, num_args = 0..=1, default_missing_value = "0.0.0.0:7290")]
+    pub mcp_listen: Option<SocketAddr>,
+    /// Service management commands; the daemon starts when absent.
+    #[command(subcommand)]
+    pub command: Option<Commands>,
+}
