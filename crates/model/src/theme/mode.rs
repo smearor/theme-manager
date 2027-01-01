@@ -1,6 +1,8 @@
+use crate::EffectiveMode;
 use crate::ModelError;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_theme_model::ColorScheme;
 use std::fmt;
 use std::str::FromStr;
 
@@ -17,6 +19,26 @@ pub enum ThemeMode {
     /// Always apply the light sets (falling back to dark sets where
     /// a fragment does not provide light).
     Light,
+}
+
+impl ThemeMode {
+    /// Resolves this preferred mode against the last known system
+    /// `ColorScheme` (§8.4).
+    ///
+    /// `System` follows the scheme; `Prefer*` and `Force*` count
+    /// alike (the prefer/force distinction lives inside the apps,
+    /// not in the rollout). `ColorScheme::Default` - the portal's
+    /// "no preference" - resolves dark, the Smearor desktop default.
+    pub fn resolve(&self, scheme: ColorScheme) -> EffectiveMode {
+        match self {
+            ThemeMode::Dark => EffectiveMode::Dark,
+            ThemeMode::Light => EffectiveMode::Light,
+            ThemeMode::System => match scheme {
+                ColorScheme::PreferLight | ColorScheme::ForceLight => EffectiveMode::Light,
+                ColorScheme::Default | ColorScheme::PreferDark | ColorScheme::ForceDark => EffectiveMode::Dark,
+            },
+        }
+    }
 }
 
 impl fmt::Display for ThemeMode {
@@ -51,6 +73,8 @@ impl FromStr for ThemeMode {
 #[cfg(test)]
 mod tests {
     use super::ThemeMode;
+    use crate::EffectiveMode;
+    use smearor_theme_model::ColorScheme;
     use std::str::FromStr;
 
     #[test]
@@ -63,5 +87,26 @@ mod tests {
     #[test]
     fn rejects_unknown_modes() {
         assert!(ThemeMode::from_str("auto").is_err());
+    }
+
+    #[test]
+    fn explicit_modes_ignore_the_scheme() {
+        for scheme in [ColorScheme::Default, ColorScheme::PreferLight, ColorScheme::ForceDark] {
+            assert_eq!(ThemeMode::Dark.resolve(scheme), EffectiveMode::Dark);
+            assert_eq!(ThemeMode::Light.resolve(scheme), EffectiveMode::Light);
+        }
+    }
+
+    #[test]
+    fn system_follows_the_scheme() {
+        assert_eq!(ThemeMode::System.resolve(ColorScheme::PreferLight), EffectiveMode::Light);
+        assert_eq!(ThemeMode::System.resolve(ColorScheme::ForceLight), EffectiveMode::Light);
+        assert_eq!(ThemeMode::System.resolve(ColorScheme::PreferDark), EffectiveMode::Dark);
+        assert_eq!(ThemeMode::System.resolve(ColorScheme::ForceDark), EffectiveMode::Dark);
+    }
+
+    #[test]
+    fn system_without_preference_defaults_dark() {
+        assert_eq!(ThemeMode::System.resolve(ColorScheme::Default), EffectiveMode::Dark);
     }
 }
