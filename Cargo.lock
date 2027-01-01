@@ -1174,6 +1174,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "smearor-commons-xdg"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#62092b60a3a13bcd65684c2a67afc21d39a9a10b"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "smearor-theme-model"
 version = "0.2.0"
 source = "git+https://github.com/smearor/smearor-theme.git#c96947672e948cab7a7b5778210924e01685693c"
@@ -1284,6 +1294,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "theme-manager-engine"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "shellexpand",
+ "smearor-commons-color",
+ "smearor-commons-contract",
+ "smearor-commons-xdg",
+ "smearor-theme-model",
+ "theme-manager-model",
+ "thiserror 2.0.27",
+ "toml",
+ "tracing",
+]
+
+[[package]]
 name = "theme-manager-model"
 version = "0.1.0"
 dependencies = [
@@ -1296,6 +1323,7 @@ dependencies = [
  "smearor-theme-model",
  "thiserror 2.0.27",
  "toml",
+ "tracing",
 ]
 
 [[package]]
@@ -1409,6 +1437,34 @@ name = "toml_write"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d99f8c9a7727884afe522e9bd5edbfc91a3312b36a77b5fb8926e4c31a41801"
+
+[[package]]
+name = "tracing"
+version = "0.1.45"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"
+dependencies = [
+ "pin-project-lite",
+ "tracing-attributes",
+ "tracing-core",
+]
+
+[[package]]
+name = "tracing-attributes"
+version = "0.1.32"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.14",
+]
+
+[[package]]
+name = "tracing-core"
+version = "0.1.37"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "ucd-trie"
