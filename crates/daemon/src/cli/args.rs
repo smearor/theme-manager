@@ -30,6 +30,11 @@ pub struct Args {
     /// from phase 3 on; bare `--mcp-listen` binds `0.0.0.0:7290`.
     #[arg(long, num_args = 0..=1, default_missing_value = "0.0.0.0:7290")]
     pub mcp_listen: Option<SocketAddr>,
+    /// Applies THEME once and exits - the phase-2 verification path:
+    /// the rollout runs through the real providers and the
+    /// `ApplyReport` is printed on stdout.
+    #[arg(long, value_name = "THEME")]
+    pub apply: Option<String>,
     /// Service management commands; the daemon starts when absent.
     #[command(subcommand)]
     pub command: Option<Commands>,
