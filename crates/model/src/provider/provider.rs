@@ -18,7 +18,13 @@ pub trait ThemeProvider: Send + Sync {
     /// Whether the channel is currently reachable (daemon runs /
     /// interface answers). `false` → the step is skipped with
     /// `ProviderStatus::Unavailable`, never an error.
-    fn available<'a>(&'a self) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>>;
+    ///
+    /// Defaults to `true`: a provider without a reachability probe
+    /// fails honestly inside `apply` (`Failed` report), while a
+    /// stub or disabled channel opts into `false` explicitly.
+    fn available<'a>(&'a self) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
+        Box::pin(async { true })
+    }
 
     /// Applies the resolved step and returns its report. Failures
     /// stay inside the report (`ProviderStatus::Failed`) - one bad
