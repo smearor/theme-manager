@@ -16,6 +16,7 @@ mod stylesheet;
 #[allow(clippy::module_inception)]
 mod theme;
 mod theme_color_slot;
+mod theme_wire;
 mod wallpaper;
 mod wallpaper_id;
 
