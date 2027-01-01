@@ -15,6 +15,7 @@ mod provider;
 mod snapshot;
 mod target;
 mod theme;
+mod validation;
 
 pub use apply::ApplyContext;
 pub use apply::ApplyPlan;
@@ -54,6 +55,7 @@ pub use theme::ThemeName;
 pub use theme::ThemePalette;
 pub use theme::WallpaperFragment;
 pub use theme::WallpaperId;
+pub use validation::Validation;
 
 // The Style1 wire vocabulary is shared, not duplicated: `ColorScheme`,
 // `NamedColors` and `StyleProperty` are re-exported so consumers bind

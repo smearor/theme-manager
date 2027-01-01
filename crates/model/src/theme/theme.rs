@@ -2,12 +2,14 @@ use super::theme_wire::ThemeWire;
 use crate::ApplyPlan;
 use crate::EffectiveMode;
 use crate::FollowConfig;
+use crate::ModelError;
 use crate::PlannedApply;
 use crate::ProviderName;
 use crate::ResolvedFragment;
 use crate::ThemeFragment;
 use crate::ThemeMode;
 use crate::ThemeName;
+use crate::Validation;
 use serde::Deserialize;
 use serde::Deserializer;
 use serde::Serialize;
@@ -72,6 +74,24 @@ impl Theme {
             effective_mode,
             steps,
         }
+    }
+}
+
+/// The per-theme invariants (§17.1.3): a non-empty `fragments` map
+/// plus every fragment valid in its own shape. The theme names
+/// itself in error messages, so the context is `()`.
+impl Validation for Theme {
+    type Context = ();
+
+    fn validate(&self, _context: &()) -> Result<(), ModelError> {
+        if self.fragments.is_empty() {
+            return Err(ModelError::EmptyThemeFragments { theme: self.name.clone() });
+        }
+        let owner = format!("theme '{}'", self.name);
+        for fragment in self.fragments.values() {
+            fragment.validate(&owner)?;
+        }
+        Ok(())
     }
 }
 

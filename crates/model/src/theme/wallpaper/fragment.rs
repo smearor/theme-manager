@@ -1,6 +1,7 @@
 use crate::ModelError;
 use crate::PlaylistId;
 use crate::SceneId;
+use crate::Validation;
 use crate::WallpaperId;
 use serde::Deserialize;
 use serde::Deserializer;
@@ -19,10 +20,21 @@ pub struct WallpaperFragment {
     pub item: Option<WallpaperId>,
 }
 
-impl WallpaperFragment {
-    /// `true` when exactly one of scene/playlist/item is set.
-    pub fn is_valid(&self) -> bool {
-        self.scene.is_some() as u8 + self.playlist.is_some() as u8 + self.item.is_some() as u8 == 1
+/// Exactly-one-of scene/playlist/item is the fragment's core
+/// invariant; deserialization enforces it immediately, this
+/// re-checks it for fragments that bypassed serde (programmatic
+/// construction, derived styles). Object existence is an apply-time
+/// concern - it lives in `wallpaperd`'s state, not in the theme
+/// file (§17.5.2).
+impl Validation for WallpaperFragment {
+    type Context = str;
+
+    fn validate(&self, _owner: &str) -> Result<(), ModelError> {
+        let selected = [self.scene.is_some(), self.playlist.is_some(), self.item.is_some()].into_iter().filter(|set| *set).count();
+        if selected != 1 {
+            return Err(ModelError::AmbiguousWallpaperFragment);
+        }
+        Ok(())
     }
 }
 
@@ -36,15 +48,13 @@ impl<'de> Deserialize<'de> for WallpaperFragment {
             item: Option<WallpaperId>,
         }
         let wire = Wire::deserialize(deserializer)?;
-        let reference = WallpaperFragment {
+        let fragment = WallpaperFragment {
             scene: wire.scene,
             playlist: wire.playlist,
             item: wire.item,
         };
-        if !reference.is_valid() {
-            return Err(D::Error::custom(ModelError::AmbiguousWallpaperFragment.to_string()));
-        }
-        Ok(reference)
+        fragment.validate("wallpaper fragment").map_err(D::Error::custom)?;
+        Ok(fragment)
     }
 }
 

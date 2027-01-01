@@ -1,4 +1,6 @@
 use crate::EffectiveMode;
+use crate::ModelError;
+use crate::Validation;
 use serde::Deserialize;
 use serde::Serialize;
 
@@ -24,5 +26,20 @@ impl<T> DualMode<T> {
             EffectiveMode::Dark => &self.dark,
             EffectiveMode::Light => self.light.as_ref().unwrap_or(&self.dark),
         }
+    }
+}
+
+/// A mode-resolved pair validates `dark` and - when present -
+/// `light`; the shared traversal of mode-sensitive fragments lives
+/// here, once.
+impl<T: Validation<Context = str>> Validation for DualMode<T> {
+    type Context = str;
+
+    fn validate(&self, owner: &str) -> Result<(), ModelError> {
+        self.dark.validate(owner)?;
+        if let Some(light) = &self.light {
+            light.validate(owner)?;
+        }
+        Ok(())
     }
 }

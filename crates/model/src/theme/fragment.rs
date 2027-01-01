@@ -3,6 +3,7 @@ use crate::ModelError;
 use crate::PortalFragment;
 use crate::ProviderName;
 use crate::StyleFragment;
+use crate::Validation;
 use crate::WallpaperFragment;
 use serde::Deserialize;
 use serde::Deserializer;
@@ -40,6 +41,22 @@ impl ThemeFragment {
             ThemeFragment::Hyprland(_) => ProviderName::hyprland(),
             ThemeFragment::Wallpaper(_) => ProviderName::wallpaper(),
             ThemeFragment::Portal(_) => ProviderName::portal(),
+        }
+    }
+}
+
+/// The enum is the dispatch point: every fragment payload validates
+/// in its own shape (`DualMode` traversal for mode-sensitive ones,
+/// structural checks for the invariant payloads).
+impl Validation for ThemeFragment {
+    type Context = str;
+
+    fn validate(&self, owner: &str) -> Result<(), ModelError> {
+        match self {
+            ThemeFragment::Style(fragment) => fragment.validate(owner),
+            ThemeFragment::Hyprland(fragment) => fragment.validate(owner),
+            ThemeFragment::Wallpaper(fragment) => fragment.validate(owner),
+            ThemeFragment::Portal(fragment) => fragment.validate(owner),
         }
     }
 }

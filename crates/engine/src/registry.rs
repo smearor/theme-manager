@@ -1,16 +1,16 @@
 use crate::EngineError;
 use crate::config::ThemesFile;
-use crate::config::validate_theme;
 use std::collections::BTreeMap;
 use std::path::Path;
 use theme_manager_model::Theme;
 use theme_manager_model::ThemeName;
+use theme_manager_model::Validation;
 
 /// The `ThemeName → Theme` index built from `themes.toml`.
 ///
 /// Validation runs at construction: duplicate names, empty
 /// `fragments` maps and unparseable named colors are load errors
-/// (`validate_theme` in `config::validate`).
+/// (`Validation::validate` on `Theme`).
 #[derive(Debug, Default)]
 pub struct ThemeRegistry {
     themes: BTreeMap<ThemeName, Theme>,
@@ -21,7 +21,7 @@ impl ThemeRegistry {
     pub fn new(themes: Vec<Theme>) -> Result<Self, EngineError> {
         let mut map = BTreeMap::new();
         for theme in themes {
-            validate_theme(&theme)?;
+            theme.validate(&())?;
             if map.contains_key(&theme.name) {
                 return Err(EngineError::DuplicateThemeName { theme: theme.name.clone() });
             }

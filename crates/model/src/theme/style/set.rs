@@ -1,8 +1,11 @@
+use crate::ModelError;
 use crate::NamedColors;
 use crate::StylesheetSource;
 use crate::ThemePalette;
+use crate::Validation;
 use serde::Deserialize;
 use serde::Serialize;
+use tracing::warn;
 
 /// One resolved styling step for the `io.smearor.Style1` channel:
 /// named colors + palette + optional stylesheet, pushed together
@@ -18,4 +21,20 @@ pub struct StyleSet {
     pub palette: ThemePalette,
     /// Optional stylesheet pushed via the `Stylesheet` property.
     pub stylesheet: Option<StylesheetSource>,
+}
+
+/// A style set validates its named colors; a missing `stylesheet`
+/// file is a warning, not an error - files may appear later.
+impl Validation for StyleSet {
+    type Context = str;
+
+    fn validate(&self, owner: &str) -> Result<(), ModelError> {
+        self.named_colors.validate(owner)?;
+        if let Some(StylesheetSource::File(path)) = &self.stylesheet
+            && !path.exists()
+        {
+            warn!(owner, path = %path.display(), "stylesheet file does not exist (yet)");
+        }
+        Ok(())
+    }
 }

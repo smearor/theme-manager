@@ -17,6 +17,7 @@ schemars = ["dep:schemars"]
 
 [dependencies]
 serde.workspace = true
+tracing.workspace = true
 shellexpand.workspace = true
 smearor-commons-color.workspace = true
 smearor-theme-model.workspace = true
