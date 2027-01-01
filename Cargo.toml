@@ -25,8 +25,9 @@ theme-manager-cli = { path = "crates/cli" }
 theme-manager-daemon = { path = "crates/daemon" }
 theme-manager-gtk = { path = "crates/gtk" }
 # smearor-commons (shared primitives)
-smearor-commons-daemon = { git = "https://github.com/smearor/smearor-commons.git", features = ["tokio", "tracing-subscriber"] }
 smearor-commons-color = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-contract = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-daemon = { git = "https://github.com/smearor/smearor-commons.git", features = ["tokio", "tracing-subscriber"] }
 smearor-commons-xdg = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-theme-model = { git = "https://github.com/smearor/smearor-theme.git" }
 # core

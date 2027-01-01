@@ -13,6 +13,7 @@ description = "The theme-managerd engine: config/themes loading and validation, 
 serde.workspace = true
 shellexpand.workspace = true
 smearor-commons-color.workspace = true
+smearor-commons-contract.workspace = true
 smearor-commons-xdg = { workspace = true, features = ["serde_json"] }
 smearor-theme-model.workspace = true
 theme-manager-model.workspace = true
