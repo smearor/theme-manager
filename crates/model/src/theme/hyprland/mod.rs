@@ -1,7 +1,7 @@
 //! The `hyprland` provider fragment: mode-resolved keyword sets.
 
-mod hyprland_fragment;
-mod hyprland_set;
+mod fragment;
+mod set;
 
-pub use hyprland_fragment::HyprlandFragment;
-pub use hyprland_set::HyprlandSet;
+pub use fragment::HyprlandFragment;
+pub use set::HyprlandSet;
