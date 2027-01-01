@@ -54,4 +54,10 @@ pub enum EngineError {
     /// `Reload` on an engine that was not built from a config file.
     #[error("no config path - the engine was not built from a config file")]
     NoConfigPath,
+    /// `ApplyTheme` reached `Engine::apply` - it is a two-stage
+    /// runtime command (§2.3): the engine contributes `begin_apply`
+    /// and `record_report`; provider execution happens in the
+    /// runtime's async pipeline.
+    #[error("`ApplyTheme` is runtime-orchestrated - use begin_apply() + record_report()")]
+    ApplyThemeIsOrchestrated,
 }
