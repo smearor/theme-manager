@@ -30,7 +30,10 @@ impl Validation for WallpaperFragment {
     type Context = str;
 
     fn validate(&self, _owner: &str) -> Result<(), ModelError> {
-        let selected = [self.scene.is_some(), self.playlist.is_some(), self.item.is_some()].into_iter().filter(|set| *set).count();
+        let selected = [self.scene.is_some(), self.playlist.is_some(), self.item.is_some()]
+            .into_iter()
+            .filter(|set| *set)
+            .count();
         if selected != 1 {
             return Err(ModelError::AmbiguousWallpaperFragment);
         }

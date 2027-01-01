@@ -1,5 +1,6 @@
 use crate::ApplyContext;
 use crate::PlannedApply;
+use crate::ProviderName;
 use crate::ProviderReport;
 use std::future::Future;
 use std::pin::Pin;
@@ -11,9 +12,8 @@ use std::pin::Pin;
 /// Async-dyn without an extra crate: futures are `Pin<Box<dyn
 /// Future>>`, so `Send + Sync` registries work (Phase 2.3).
 pub trait ThemeProvider: Send + Sync {
-    /// Stable provider name (`"style"`, `"hyprland"`, `"wallpaper"`,
-    /// `"portal"`, ...).
-    fn name(&self) -> &'static str;
+    /// The channel this provider answers to.
+    fn name(&self) -> ProviderName;
 
     /// Whether the channel is currently reachable (daemon runs /
     /// interface answers). `false` → the step is skipped with

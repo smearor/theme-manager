@@ -28,7 +28,7 @@ impl Validation for HyprlandSet {
         if self.keywords.is_empty() {
             return Err(ModelError::VacuousProviderFragment {
                 owner: owner.to_string(),
-                provider: ProviderName::hyprland(),
+                provider: ProviderName::Hyprland,
             });
         }
         Ok(())

@@ -63,10 +63,7 @@ impl Theme {
                     ThemeFragment::Wallpaper(fragment) => ResolvedFragment::Wallpaper(fragment.clone()),
                     ThemeFragment::Portal(fragment) => ResolvedFragment::Portal(fragment.clone()),
                 };
-                PlannedApply {
-                    provider: provider.clone(),
-                    payload,
-                }
+                PlannedApply { provider: *provider, payload }
             })
             .collect();
         ApplyPlan {

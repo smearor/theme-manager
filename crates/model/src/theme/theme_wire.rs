@@ -58,16 +58,16 @@ impl TryFrom<ThemeWire> for Theme {
         }
         let mut fragments = BTreeMap::new();
         if let Some(fragment) = wire.style {
-            fragments.insert(ProviderName::style(), ThemeFragment::Style(Box::new(fragment)));
+            fragments.insert(ProviderName::Style, ThemeFragment::Style(Box::new(fragment)));
         }
         if let Some(fragment) = wire.hyprland {
-            fragments.insert(ProviderName::hyprland(), ThemeFragment::Hyprland(fragment));
+            fragments.insert(ProviderName::Hyprland, ThemeFragment::Hyprland(fragment));
         }
         if let Some(fragment) = wire.wallpaper {
-            fragments.insert(ProviderName::wallpaper(), ThemeFragment::Wallpaper(fragment));
+            fragments.insert(ProviderName::Wallpaper, ThemeFragment::Wallpaper(fragment));
         }
         if let Some(fragment) = wire.portal {
-            fragments.insert(ProviderName::portal(), ThemeFragment::Portal(fragment));
+            fragments.insert(ProviderName::Portal, ThemeFragment::Portal(fragment));
         }
         Ok(Theme {
             name: wire.name,

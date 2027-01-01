@@ -22,7 +22,7 @@ impl Validation for PortalFragment {
         if self.color_scheme.is_none() {
             return Err(ModelError::VacuousProviderFragment {
                 owner: owner.to_string(),
-                provider: ProviderName::portal(),
+                provider: ProviderName::Portal,
             });
         }
         Ok(())

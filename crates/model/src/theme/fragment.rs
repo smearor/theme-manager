@@ -33,14 +33,14 @@ pub enum ThemeFragment {
     Portal(PortalFragment),
 }
 
-impl ThemeFragment {
-    /// The provider key this fragment answers to.
-    pub fn provider_name(&self) -> ProviderName {
-        match self {
-            ThemeFragment::Style(_) => ProviderName::style(),
-            ThemeFragment::Hyprland(_) => ProviderName::hyprland(),
-            ThemeFragment::Wallpaper(_) => ProviderName::wallpaper(),
-            ThemeFragment::Portal(_) => ProviderName::portal(),
+/// The provider channel a fragment answers to.
+impl From<&ThemeFragment> for ProviderName {
+    fn from(fragment: &ThemeFragment) -> Self {
+        match fragment {
+            ThemeFragment::Style(_) => ProviderName::Style,
+            ThemeFragment::Hyprland(_) => ProviderName::Hyprland,
+            ThemeFragment::Wallpaper(_) => ProviderName::Wallpaper,
+            ThemeFragment::Portal(_) => ProviderName::Portal,
         }
     }
 }
@@ -66,10 +66,10 @@ impl Serialize for ThemeFragment {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(Some(1))?;
         match self {
-            ThemeFragment::Style(fragment) => map.serialize_entry(ProviderName::STYLE, fragment)?,
-            ThemeFragment::Hyprland(fragment) => map.serialize_entry(ProviderName::HYPRLAND, fragment)?,
-            ThemeFragment::Wallpaper(fragment) => map.serialize_entry(ProviderName::WALLPAPER, fragment)?,
-            ThemeFragment::Portal(fragment) => map.serialize_entry(ProviderName::PORTAL, fragment)?,
+            ThemeFragment::Style(fragment) => map.serialize_entry(ProviderName::Style.as_str(), fragment)?,
+            ThemeFragment::Hyprland(fragment) => map.serialize_entry(ProviderName::Hyprland.as_str(), fragment)?,
+            ThemeFragment::Wallpaper(fragment) => map.serialize_entry(ProviderName::Wallpaper.as_str(), fragment)?,
+            ThemeFragment::Portal(fragment) => map.serialize_entry(ProviderName::Portal.as_str(), fragment)?,
         }
         map.end()
     }
@@ -90,12 +90,12 @@ impl<'de> Deserialize<'de> for ThemeFragment {
                 let key = map
                     .next_key::<String>()?
                     .ok_or_else(|| A::Error::custom(ModelError::MultipleFragmentKeys.to_string()))?;
-                let fragment = match key.as_str() {
-                    ProviderName::STYLE => ThemeFragment::Style(Box::new(map.next_value()?)),
-                    ProviderName::HYPRLAND => ThemeFragment::Hyprland(map.next_value()?),
-                    ProviderName::WALLPAPER => ThemeFragment::Wallpaper(map.next_value()?),
-                    ProviderName::PORTAL => ThemeFragment::Portal(map.next_value()?),
-                    _ => return Err(A::Error::custom(ModelError::UnknownProvider { key }.to_string())),
+                let provider = key.parse::<ProviderName>().map_err(A::Error::custom)?;
+                let fragment = match provider {
+                    ProviderName::Style => ThemeFragment::Style(Box::new(map.next_value()?)),
+                    ProviderName::Hyprland => ThemeFragment::Hyprland(map.next_value()?),
+                    ProviderName::Wallpaper => ThemeFragment::Wallpaper(map.next_value()?),
+                    ProviderName::Portal => ThemeFragment::Portal(map.next_value()?),
                 };
                 if map.next_key::<serde::de::IgnoredAny>()?.is_some() {
                     return Err(A::Error::custom(ModelError::MultipleFragmentKeys.to_string()));

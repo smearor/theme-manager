@@ -4,77 +4,56 @@ use serde::Serialize;
 use std::fmt;
 use std::str::FromStr;
 
-/// The stable key of a theming channel (`"style"`, `"hyprland"`,
-/// `"wallpaper"`, `"portal"`). Also the `fragments`-map key of
-/// `themes.toml` - parsing is keyed, never untagged (§17.5.0).
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[serde(try_from = "String", into = "String")]
-pub struct ProviderName(String);
+/// The theming channel a provider answers to (§3). Also the
+/// `fragments`-map key of `themes.toml` - parsing is keyed, never
+/// untagged (§17.5.0); unknown keys are rejected via
+/// [`ModelError::UnknownProvider`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ProviderName {
+    /// `io.smearor.Style1` rollout channel (named colors, palette,
+    /// stylesheet per target).
+    Style,
+    /// `hyprland-ctld` keyword batch (border colors, decoration).
+    Hyprland,
+    /// `wallpaperd` object activation (scene/playlist/item).
+    Wallpaper,
+    /// xdg-desktop-portal `color-scheme` write (Flatpak/Qt reach).
+    Portal,
+}
 
 impl ProviderName {
-    /// Canonical key of the `io.smearor.Style1` channel.
-    pub const STYLE: &'static str = "style";
-    /// Canonical key of the `hyprland-ctld` channel.
-    pub const HYPRLAND: &'static str = "hyprland";
-    /// Canonical key of the `wallpaperd` channel.
-    pub const WALLPAPER: &'static str = "wallpaper";
-    /// Canonical key of the xdg-desktop-portal channel.
-    pub const PORTAL: &'static str = "portal";
-    /// Every canonical provider key (validation and plan order).
-    pub const KNOWN: &'static [&'static str] = &[Self::STYLE, Self::HYPRLAND, Self::WALLPAPER, Self::PORTAL];
+    /// Every provider channel (validation and plan order).
+    pub const ALL: [ProviderName; 4] = [Self::Style, Self::Hyprland, Self::Wallpaper, Self::Portal];
 
-    /// Creates a provider name; rejects empty input.
-    pub fn new(name: impl Into<String>) -> Result<Self, ModelError> {
-        let name = name.into();
-        if name.trim().is_empty() {
-            return Err(ModelError::EmptyName { kind: "ProviderName" });
+    /// The stable wire key (`fragments`-map key in `themes.toml`).
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ProviderName::Style => "style",
+            ProviderName::Hyprland => "hyprland",
+            ProviderName::Wallpaper => "wallpaper",
+            ProviderName::Portal => "portal",
         }
-        Ok(Self(name))
-    }
-
-    /// `ProviderName::new(ProviderName::STYLE)` - infallible.
-    pub fn style() -> Self {
-        Self(Self::STYLE.to_string())
-    }
-
-    /// `ProviderName::new(ProviderName::HYPRLAND)` - infallible.
-    pub fn hyprland() -> Self {
-        Self(Self::HYPRLAND.to_string())
-    }
-
-    /// `ProviderName::new(ProviderName::WALLPAPER)` - infallible.
-    pub fn wallpaper() -> Self {
-        Self(Self::WALLPAPER.to_string())
-    }
-
-    /// `ProviderName::new(ProviderName::PORTAL)` - infallible.
-    pub fn portal() -> Self {
-        Self(Self::PORTAL.to_string())
-    }
-
-    /// The name as a string slice.
-    pub fn as_str(&self) -> &str {
-        &self.0
     }
 }
 
-impl TryFrom<String> for ProviderName {
-    type Error = ModelError;
-
-    fn try_from(name: String) -> Result<Self, Self::Error> {
-        Self::new(name)
+/// Plan order is the alphabetical order of the wire keys - the same
+/// sequence the `fragments`-map produced when names were strings.
+impl Ord for ProviderName {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.as_str().cmp(other.as_str())
     }
 }
 
-impl From<ProviderName> for String {
-    fn from(name: ProviderName) -> Self {
-        name.0
+impl PartialOrd for ProviderName {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
     }
 }
 
 impl fmt::Display for ProviderName {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(&self.0)
+        formatter.write_str(self.as_str())
     }
 }
 
@@ -82,6 +61,10 @@ impl FromStr for ProviderName {
     type Err = ModelError;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        Self::new(value)
+        Self::ALL
+            .iter()
+            .find(|provider| provider.as_str() == value)
+            .copied()
+            .ok_or_else(|| ModelError::UnknownProvider { key: value.to_string() })
     }
 }
