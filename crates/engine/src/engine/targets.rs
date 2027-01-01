@@ -100,6 +100,20 @@ impl Targets {
             .collect()
     }
 
+    /// The `ApplyContext.targets` projection: the configured targets
+    /// with their *effective* modes (self-reported wins over
+    /// configured).
+    pub(crate) fn apply_targets(&self) -> Vec<ThemeTarget> {
+        self.configured
+            .values()
+            .cloned()
+            .map(|mut target| {
+                target.mode = self.effective_mode(&target.label);
+                target
+            })
+            .collect()
+    }
+
     /// The labels whose effective mode records themes
     /// (`remember`/`follow`; remember = follow ⊃ remember, §6).
     pub(crate) fn remembering_labels(&self) -> Vec<Label> {
