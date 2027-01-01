@@ -1,7 +1,6 @@
 mod follow;
 mod fragment;
 mod hyprland;
-mod hyprland_set;
 mod info;
 mod mode;
 mod name;
@@ -23,7 +22,7 @@ mod wallpaper_id;
 pub use follow::FollowConfig;
 pub use fragment::ThemeFragment;
 pub use hyprland::HyprlandFragment;
-pub use hyprland_set::HyprlandSet;
+pub use hyprland::HyprlandSet;
 pub use info::ThemeInfo;
 pub use mode::ThemeMode;
 pub use name::ThemeName;
