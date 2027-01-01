@@ -1,6 +1,7 @@
 use crate::ModelError;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_theme_model::ColorScheme;
 use std::fmt;
 use std::str::FromStr;
 
@@ -14,6 +15,19 @@ pub enum EffectiveMode {
     Dark,
     /// The light sets are applied (fragments fall back to dark).
     Light,
+}
+
+/// The `color-scheme` value the apply pushes onto `Style1` targets -
+/// `prefer-*`, not `force-*`: the app's own declaration still wins
+/// (§4). `EffectiveMode` being the local type parameter keeps this
+/// orphan-legal.
+impl From<EffectiveMode> for ColorScheme {
+    fn from(mode: EffectiveMode) -> Self {
+        match mode {
+            EffectiveMode::Dark => ColorScheme::PreferDark,
+            EffectiveMode::Light => ColorScheme::PreferLight,
+        }
+    }
 }
 
 impl fmt::Display for EffectiveMode {
