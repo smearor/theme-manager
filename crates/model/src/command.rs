@@ -65,9 +65,8 @@ pub enum ThemeCommand {
     TargetStyleObserved {
         /// The PM label of the target.
         label: Label,
-        /// The property that was written.
+        /// The property written - name and typed value; adapters map
+        /// `(dbus_name, wire_value)` pairs via `StyleProperty::from_wire`.
         property: StyleProperty,
-        /// The written value (wire form).
-        value: String,
     },
 }
