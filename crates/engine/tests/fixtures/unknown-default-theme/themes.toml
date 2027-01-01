@@ -1,0 +1,4 @@
+[[themes]]
+name = "Smearor"
+[themes.style.dark]
+named_colors = { accent_color = "#04e762" }

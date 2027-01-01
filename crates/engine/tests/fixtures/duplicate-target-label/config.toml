@@ -1,0 +1,7 @@
+[[targets]]
+label = "launcher"
+mode = "fixed"
+
+[[targets]]
+label = "launcher"
+mode = "follow"

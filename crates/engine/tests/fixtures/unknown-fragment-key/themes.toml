@@ -1,0 +1,7 @@
+[[themes]]
+name = "Bad"
+[themes.style.dark]
+named_colors = { accent_color = "#ff6b00" }
+
+[themes.qt]
+keywords = { theme = "Kvantum-Dark" }

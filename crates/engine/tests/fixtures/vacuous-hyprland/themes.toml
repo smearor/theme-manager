@@ -1,0 +1,4 @@
+[[themes]]
+name = "NoKeywords"
+[themes.hyprland.dark]
+keywords = {}

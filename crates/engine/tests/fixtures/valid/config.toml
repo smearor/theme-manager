@@ -1,0 +1,14 @@
+default_theme = "Smearor"
+follow_enabled = true
+
+[[targets]]
+label = "smearor-swipe-launcher"
+mode = "remember"
+
+[[targets]]
+label = "photo-book"
+mode = "follow"
+
+[[targets]]
+label = "apps"
+mode = "fixed"

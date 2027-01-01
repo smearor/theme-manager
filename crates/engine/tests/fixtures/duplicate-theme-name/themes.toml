@@ -1,0 +1,9 @@
+[[themes]]
+name = "Dup"
+[themes.style.dark]
+named_colors = { accent_color = "#ff6b00" }
+
+[[themes]]
+name = "Dup"
+[themes.style.dark]
+named_colors = { accent_color = "#00a1e4" }

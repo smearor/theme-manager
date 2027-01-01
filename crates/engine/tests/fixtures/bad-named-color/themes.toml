@@ -1,0 +1,4 @@
+[[themes]]
+name = "Bad"
+[themes.style.dark]
+named_colors = { accent_color = "not-a-color" }
