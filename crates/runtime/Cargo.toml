@@ -1,0 +1,20 @@
+[package]
+name = "theme-manager-runtime"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "The theme-managerd runtime: the Engine task behind the shared RuntimeHub/RuntimeHandle trio - commands in, DomainEvents + ThemeSnapshots out"
+
+[dependencies]
+smearor-commons-daemon.workspace = true
+theme-manager-engine.workspace = true
+theme-manager-model.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+toml.workspace = true
