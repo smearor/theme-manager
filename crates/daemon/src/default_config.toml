@@ -1,0 +1,15 @@
+# theme-manager configuration
+#
+# default_theme  - theme applied at startup (must exist in themes.toml)
+# follow_enabled - global kill-switch for wallpaper-follow derivations
+# themes_path    - optional themes.toml location (defaults to a
+#                  config.toml sibling)
+# [[targets]]    - process-managerd app labels with their StyleMode:
+#                  none | fixed | remember | follow
+
+default_theme = "Smearor"
+follow_enabled = true
+
+#[[targets]]
+#label = "smearor-swipe-launcher"
+#mode = "remember"
