@@ -25,6 +25,7 @@ use theme_manager_engine::APP_NAME;
 use theme_manager_engine::CONFIG_FILE_NAME;
 use theme_manager_engine::Config;
 use theme_manager_engine::Engine;
+use theme_manager_graphql::InterfaceAuth;
 use theme_manager_model::ThemeName;
 use theme_manager_providers::ProviderRegistry;
 use theme_manager_runtime::ThemeManagerRuntime;
@@ -32,7 +33,6 @@ use tokio::runtime::Builder;
 use tokio::runtime::Runtime;
 use tracing::info;
 use tracing::warn;
-use theme_manager_graphql::InterfaceAuth;
 
 fn main() -> miette::Result<()> {
     // Best-effort: an already-installed subscriber is not fatal.
