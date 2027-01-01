@@ -56,6 +56,15 @@ impl Config {
         dirs.iter().find(|dir| dir.join(CONFIG_FILE_NAME).is_file()).cloned()
     }
 
+    /// `$XDG_CONFIG_HOME/theme-manager/config.toml` - the seed target
+    /// when discovery finds nothing (`config.toml` relative when no
+    /// base resolves).
+    pub fn default_path() -> PathBuf {
+        AppDirs::new(APP_NAME)
+            .config_file(CONFIG_FILE_NAME)
+            .unwrap_or_else(|| PathBuf::from(CONFIG_FILE_NAME))
+    }
+
     /// Resolves the `themes.toml` location: `themes_override` (the
     /// daemon's `--themes` flag) wins over `config.themes_path`,
     /// which falls back to the sibling `themes.toml` next to
