@@ -16,3 +16,9 @@ pub struct ApplyContext {
     /// Per-provider-call timeout (default ~2 s).
     pub provider_timeout: Duration,
 }
+
+impl ApplyContext {
+    /// The per-provider-call timeout the runtime injects when the
+    /// config does not override it (§17.5.3).
+    pub const DEFAULT_PROVIDER_TIMEOUT: Duration = Duration::from_secs(2);
+}
