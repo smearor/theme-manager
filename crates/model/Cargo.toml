@@ -11,7 +11,7 @@ description = "Domain model of theme-managerd: Theme, ThemeFragment, StyleMode, 
 
 [features]
 default = []
-async-graphql = ["dep:async-graphql"]
+async-graphql = ["dep:async-graphql", "smearor-theme-model/async-graphql"]
 cynic = ["dep:cynic"]
 schemars = ["dep:schemars"]
 

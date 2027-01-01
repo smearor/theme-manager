@@ -6,6 +6,7 @@ use serde::Serialize;
 /// The snapshot view of one style target: configured mode, what the
 /// app self-reported, and the resolved effective mode.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::SimpleObject))]
 pub struct TargetStatus {
     /// The PM label of the target.
     pub label: Label,

@@ -1,0 +1,498 @@
+"""
+A confirmed mutation's result: the event that confirmed it plus
+the snapshot published right after - the client sees both the
+cause and the settled state in one response.
+
+`event` is `null` for commands that apply without emitting (e.g.
+`clearTargetOverrides`) - their ack is the confirmation and the
+snapshot carries the effect.
+"""
+type Applied {
+	"""
+	The event that confirmed the command, if it emitted one.
+	"""
+	event: ThemeEvent
+	"""
+	The snapshot published after the command applied.
+	"""
+	snapshot: ThemeSnapshot!
+}
+
+"""
+The deterministic rollout plan the engine builds from a theme:
+one step per provider fragment, effective mode resolved (§8.1).
+The runtime executes it via `ProviderRegistry::apply_all`.
+"""
+type ApplyPlan {
+	"""
+	The theme this plan rolls out.
+	"""
+	theme: ThemeName!
+	"""
+	The resolved dark/light choice of this apply.
+	"""
+	effectiveMode: EffectiveMode!
+	"""
+	One step per fragment, in provider order.
+	"""
+	steps: [PlannedApply!]!
+}
+
+"""
+The aggregated result of a full theme rollout (§8.4).
+"""
+type ApplyReport {
+	"""
+	The theme that was applied.
+	"""
+	theme: ThemeName!
+	"""
+	One report per executed/skipped provider step.
+	"""
+	reports: [ProviderReport!]!
+}
+
+"""
+The resolved dark/light choice of an apply - the engine computes
+it from `ThemeMode` × the last known `ColorScheme` (§8.4).
+"""
+enum EffectiveMode {
+	"""
+	The dark sets are applied.
+	"""
+	DARK
+	"""
+	The light sets are applied (fragments fall back to dark).
+	"""
+	LIGHT
+}
+
+"""
+The subscription-filter vocabulary: one variant per
+[`DomainEvent`] kind plus `LAGGED`, the synthetic notification a
+broadcast lag produces (see [`ThemeEvent::lagged`](super::ThemeEvent::lagged)).
+"""
+enum EventKind {
+	"""
+	The active theme changed (before provider execution).
+	"""
+	THEME_CHANGED
+	"""
+	A theme rollout completed - carries the provider reports.
+	"""
+	THEME_APPLIED
+	"""
+	A preview plan was computed without applying it.
+	"""
+	THEME_PREVIEWED
+	"""
+	A target's `StyleMode` changed.
+	"""
+	TARGET_MODE_CHANGED
+	"""
+	A wallpaper hint was derived into named colors and pushed.
+	"""
+	FOLLOW_DERIVED
+	"""
+	The global follow switch changed.
+	"""
+	FOLLOW_TOGGLED
+	"""
+	Config and themes were reloaded.
+	"""
+	CONFIG_RELOADED
+	"""
+	A provider reported itself unreachable during an apply.
+	"""
+	PROVIDER_UNAVAILABLE
+	"""
+	A manual `Style1` write on a managed target was observed.
+	"""
+	STYLE_OVERRIDE_OBSERVED
+	"""
+	Synthetic: events were dropped between the last delivered one
+	and this notification; `skipped` carries the count.
+	"""
+	LAGGED
+}
+
+"""
+A scalar that can represent any JSON value.
+"""
+scalar JSON
+
+scalar Label
+
+type MutationRoot {
+	"""
+	Applies theme `name`: flips the persisted selection, executes
+	all provider steps and resolves once `ThemeApplied` reports the
+	rollout.
+	"""
+	setTheme(name: ThemeName!): Applied!
+	"""
+	Computes theme `name`'s `ApplyPlan` without applying it - the
+	resolved fragments and provider steps a `setTheme` would run.
+	"""
+	previewTheme(name: ThemeName!): ApplyPlan!
+	"""
+	Sets target `target`'s participation `mode` - confirmed on the
+	matching `TargetModeChanged`.
+	"""
+	setTargetMode(target: Label!, mode: StyleMode!): Applied!
+	"""
+	Switches the follow pipeline globally - confirmed on
+	`FollowToggled`.
+	"""
+	setFollowEnabled(enabled: Boolean!): Applied!
+	"""
+	Clears target `target`'s permanent named-color overrides.
+	Emits no event - the ack is the confirmation and the returned
+	snapshot carries the cleared overrides.
+	"""
+	clearTargetOverrides(target: Label!): Applied!
+	"""
+	Reloads `config.toml` and `themes.toml` - confirmed on
+	`ConfigReloaded`.
+	"""
+	reload: Applied!
+}
+
+"""
+One step of an [`ApplyPlan`](crate::ApplyPlan): the provider to run
+plus its resolved payload (§8.1).
+"""
+type PlannedApply {
+	"""
+	The provider channel this step belongs to.
+	"""
+	provider: ProviderName!
+	"""
+	The resolved fragment payload in its serde shape
+	(`{kind: "style" | "hyprland" | ..., value: ...}`).
+	"""
+	payload: JSON!
+}
+
+"""
+The theming channel a provider answers to (§3). Also the
+`fragments`-map key of `themes.toml` - parsing is keyed, never
+untagged (§17.5.0); unknown keys are rejected via
+[`ModelError::UnknownProvider`].
+"""
+enum ProviderName {
+	"""
+	`io.smearor.Style1` rollout channel (named colors, palette,
+	stylesheet per target).
+	"""
+	STYLE
+	"""
+	`hyprland-ctld` keyword batch (border colors, decoration).
+	"""
+	HYPRLAND
+	"""
+	`wallpaperd` object activation (scene/playlist/item).
+	"""
+	WALLPAPER
+	"""
+	xdg-desktop-portal `color-scheme` write (Flatpak/Qt reach).
+	"""
+	PORTAL
+}
+
+"""
+The result of one [`PlannedApply`](crate::PlannedApply) step.
+"""
+type ProviderReport {
+	"""
+	The provider that ran (or skipped) the step.
+	"""
+	provider: ProviderName!
+	"""
+	The outcome.
+	"""
+	status: ProviderStatus!
+	"""
+	Human-readable detail (error text, applied object, skipped keys).
+	"""
+	detail: String!
+}
+
+"""
+The outcome class of one provider step.
+"""
+enum ProviderStatus {
+	"""
+	The fragment was applied successfully.
+	"""
+	APPLIED
+	"""
+	The provider is registered but its channel is unreachable or
+	disabled - skipped, not an error.
+	"""
+	UNAVAILABLE
+	"""
+	The provider ran the step and it failed - `detail` explains.
+	"""
+	FAILED
+}
+
+type QueryRoot {
+	"""
+	All configured themes as display projections.
+	"""
+	themes: [ThemeInfo!]!
+	"""
+	The theme `name` - `null` when it is not configured.
+	"""
+	theme(name: ThemeName!): ThemeInfo
+	"""
+	The complete state projection: themes, current theme, effective
+	mode, follow switch, target participation and the last rollout.
+	"""
+	snapshot: ThemeSnapshot!
+	"""
+	The currently applied theme's info - `null` when none has been
+	applied yet.
+	"""
+	current: ThemeInfo
+}
+
+"""
+How the application participates in theme rollouts - the payload
+of `io.smearor.Style1`'s `StyleMode` property.
+
+The property is meta-state: the backend holds and reports the
+value, the application never branches on it - the theme daemon
+writes the participation it configured for the app's label.
+
+The `Display`/`FromStr` pair carries the wire name used by
+`io.smearor.Style1`'s `StyleMode` and by the
+`IO_SMEAROR_STYLE_MODE` environment variable.
+"""
+enum StyleMode {
+	"""
+	Never styled - the app's own declarations always win.
+	"""
+	NONE
+	"""
+	Theme applies; manual `Style1` writes stay until the next
+	apply.
+	"""
+	FIXED
+	"""
+	Like `fixed`; the daemon persists the last rollout per target
+	and re-applies it after restart/respawn.
+	"""
+	REMEMBER
+	"""
+	Like `remember`; additionally wallpaper palette hints derive
+	styles onto the target.
+	"""
+	FOLLOW
+}
+
+type SubscriptionRoot {
+	"""
+	Domain events of the theme manager. `kinds` narrows to specific
+	`EventKind`s (omitted = all kinds, empty list rejected); `LAGGED`
+	always passes the filter.
+	"""
+	themeEvents(kinds: [EventKind!]): ThemeEvent!
+	"""
+	The snapshot after every state change - publishes whenever the
+	runtime flips the watch channel.
+	"""
+	stateChanged: ThemeSnapshot!
+}
+
+"""
+The snapshot view of one style target: configured mode, what the
+app self-reported, and the resolved effective mode.
+"""
+type TargetStatus {
+	"""
+	The PM label of the target.
+	"""
+	label: Label!
+	"""
+	The mode from `[targets]` config (`None` = unconfigured).
+	"""
+	configuredMode: StyleMode
+	"""
+	The mode the app reported via `ReportStyle`/`StyleMode`
+	(`None` = nothing reported yet).
+	"""
+	reportedMode: StyleMode
+	"""
+	The resolved participation mode (self-report > config >
+	`fixed` default; `none` is never overridable).
+	"""
+	effectiveMode: StyleMode!
+	"""
+	Property name of the last observed manual `Style1` write
+	(conflict observation, Phase 8).
+	"""
+	lastManualWrite: String
+}
+
+"""
+A [`DomainEvent`] flattened into one wire object: `kind` tells
+which payload fields are populated, everything else stays `null`.
+Clients switch on `kind` instead of matching a tagged union - the
+flattened shape keeps `lagged` expressible as a regular event.
+"""
+type ThemeEvent {
+	"""
+	Which event this is.
+	"""
+	kind: EventKind!
+	"""
+	`ThemeChanged`/`ThemeApplied`/`ThemePreviewed`: the theme.
+	"""
+	theme: ThemeName
+	"""
+	`ThemeApplied`: the aggregated provider reports.
+	"""
+	report: ApplyReport
+	"""
+	`ThemePreviewed`: the computed plan.
+	"""
+	plan: ApplyPlan
+	"""
+	`TargetModeChanged`: the affected target's label.
+	"""
+	target: Label
+	"""
+	`TargetModeChanged`: the new mode.
+	"""
+	mode: StyleMode
+	"""
+	`FollowDerived`: the wallpaper item that carried the hint.
+	"""
+	wallpaper: WallpaperId
+	"""
+	`FollowDerived`: the derived named colors.
+	"""
+	colors: JSON
+	"""
+	`FollowToggled`: the new state.
+	"""
+	enabled: Boolean
+	"""
+	`ProviderUnavailable`: the unreachable provider.
+	"""
+	provider: ProviderName
+	"""
+	`StyleOverrideObserved`: the target's label.
+	"""
+	label: Label
+	"""
+	`StyleOverrideObserved`: the written property.
+	"""
+	property: JSON
+	"""
+	`LAGGED`: how many events were dropped before this one.
+	"""
+	skipped: Int
+}
+
+"""
+The display projection of a [`Theme`] for snapshots and clients
+(`ListThemes` rows, picker lists).
+"""
+type ThemeInfo {
+	"""
+	Theme name.
+	"""
+	name: ThemeName!
+	"""
+	Description for pickers.
+	"""
+	description: String!
+	"""
+	Preferred mode.
+	"""
+	mode: ThemeMode!
+	"""
+	Icon name for previews.
+	"""
+	previewIcon: String
+	"""
+	Provider keys this theme has fragments for.
+	"""
+	providers: [ProviderName!]!
+	"""
+	Whether the theme opts into follow mode.
+	"""
+	followEnabled: Boolean!
+}
+
+"""
+Whether a theme prefers dark, light or follows the system scheme
+(`mode = "dark" | "light" | "system"` in `themes.toml`).
+"""
+enum ThemeMode {
+	"""
+	Resolve dark/light from the system color-scheme at apply time.
+	"""
+	SYSTEM
+	"""
+	Always apply the dark sets.
+	"""
+	DARK
+	"""
+	Always apply the light sets (falling back to dark sets where
+	a fragment does not provide light).
+	"""
+	LIGHT
+}
+
+scalar ThemeName
+
+"""
+The watch-channel projection clients render from (§8.7).
+"""
+type ThemeSnapshot {
+	"""
+	All configured themes as display projections.
+	"""
+	themes: [ThemeInfo!]!
+	"""
+	The currently applied theme (`None` = none applied yet).
+	"""
+	currentTheme: ThemeName
+	"""
+	The resolved dark/light mode of the last apply.
+	"""
+	effectiveMode: EffectiveMode!
+	"""
+	Whether the follow pipeline is enabled globally.
+	"""
+	followEnabled: Boolean!
+	"""
+	Participation state per configured/observed target.
+	"""
+	targets: [TargetStatus!]!
+	"""
+	The most recent rollout including per-provider reports.
+	"""
+	lastApply: ApplyReport
+}
+
+scalar WallpaperId
+
+"""
+Directs the executor to include this field or fragment only when the `if` argument is true.
+"""
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Directs the executor to skip this field or fragment when the `if` argument is true.
+"""
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+schema {
+	query: QueryRoot
+	mutation: MutationRoot
+	subscription: SubscriptionRoot
+}
+

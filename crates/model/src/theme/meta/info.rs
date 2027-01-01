@@ -9,6 +9,7 @@ use std::path::PathBuf;
 /// The display projection of a [`Theme`] for snapshots and clients
 /// (`ListThemes` rows, picker lists).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::SimpleObject))]
 pub struct ThemeInfo {
     /// Theme name.
     pub name: ThemeName,
@@ -19,6 +20,7 @@ pub struct ThemeInfo {
     /// Icon name for previews.
     pub preview_icon: Option<String>,
     /// Preview image path.
+    #[cfg_attr(feature = "async-graphql", graphql(skip))]
     pub preview_image_path: Option<PathBuf>,
     /// Provider keys this theme has fragments for.
     pub providers: Vec<ProviderName>,

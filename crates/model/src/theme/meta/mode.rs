@@ -10,6 +10,7 @@ use std::str::FromStr;
 /// (`mode = "dark" | "light" | "system"` in `themes.toml`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::Enum))]
 pub enum ThemeMode {
     /// Resolve dark/light from the system color-scheme at apply time.
     #[default]

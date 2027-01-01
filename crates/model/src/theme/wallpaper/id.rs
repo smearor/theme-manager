@@ -53,3 +53,8 @@ impl FromStr for WallpaperId {
         Self::new(value)
     }
 }
+
+// The newtype crosses the GraphQL wire as its string form - a named
+// scalar so SDL documents the domain type (like `ProcessId`).
+#[cfg(feature = "async-graphql")]
+async_graphql::scalar!(WallpaperId);

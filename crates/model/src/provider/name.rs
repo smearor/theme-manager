@@ -10,6 +10,7 @@ use std::str::FromStr;
 /// [`ModelError::UnknownProvider`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::Enum))]
 pub enum ProviderName {
     /// `io.smearor.Style1` rollout channel (named colors, palette,
     /// stylesheet per target).

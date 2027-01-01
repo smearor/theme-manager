@@ -56,6 +56,11 @@ impl FromStr for Label {
     }
 }
 
+// The newtype crosses the GraphQL wire as its string form - a named
+// scalar so SDL documents the domain type (like `ProcessId`).
+#[cfg(feature = "async-graphql")]
+async_graphql::scalar!(Label);
+
 #[cfg(test)]
 mod tests {
     use super::Label;

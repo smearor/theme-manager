@@ -53,6 +53,11 @@ impl FromStr for ThemeName {
     }
 }
 
+// The newtype crosses the GraphQL wire as its string form - a named
+// scalar so SDL documents the domain type (like `ProcessId`).
+#[cfg(feature = "async-graphql")]
+async_graphql::scalar!(ThemeName);
+
 #[cfg(test)]
 mod tests {
     use super::ThemeName;

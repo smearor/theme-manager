@@ -8,6 +8,7 @@ use serde::Serialize;
 
 /// The watch-channel projection clients render from (§8.7).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::SimpleObject))]
 pub struct ThemeSnapshot {
     /// All configured themes as display projections.
     pub themes: Vec<ThemeInfo>,

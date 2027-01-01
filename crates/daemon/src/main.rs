@@ -15,10 +15,13 @@ use crate::cli::Commands;
 use clap::Parser;
 use miette::IntoDiagnostic;
 use miette::miette;
+use smearor_commons_daemon::AuthToken;
 use smearor_commons_daemon::init_tracing;
 use smearor_commons_daemon::sd_notify;
 use smearor_commons_daemon::wait_for_shutdown_and_stopping;
+use smearor_commons_xdg::AppDirs;
 use std::path::PathBuf;
+use theme_manager_engine::APP_NAME;
 use theme_manager_engine::CONFIG_FILE_NAME;
 use theme_manager_engine::Config;
 use theme_manager_engine::Engine;
@@ -29,6 +32,7 @@ use tokio::runtime::Builder;
 use tokio::runtime::Runtime;
 use tracing::info;
 use tracing::warn;
+use theme_manager_graphql::InterfaceAuth;
 
 fn main() -> miette::Result<()> {
     // Best-effort: an already-installed subscriber is not fatal.
@@ -58,11 +62,13 @@ fn main() -> miette::Result<()> {
         return run_one_shot(engine, theme);
     }
     let default_theme = engine.default_theme().cloned();
-    // Interface flags are parsed already; the servers land in
-    // phase 3 - say so instead of silently dropping them.
-    if args.graphql_listen.is_some() {
-        warn!("--graphql-listen is declared but the GraphQL server lands in phase 3");
-    }
+    // The auth token only exists when an HTTP interface is bound -
+    // the GraphQL endpoint (and later MCP over HTTP) share it.
+    let interface_auth = if args.graphql_listen.is_some() || args.mcp_listen.is_some() {
+        Some(generate_interface_auth()?)
+    } else {
+        None
+    };
     if args.dbus.is_some() {
         warn!("--dbus is declared but the D-Bus interface lands in phase 3");
     }
@@ -73,6 +79,16 @@ fn main() -> miette::Result<()> {
     runtime_tokio.block_on(async {
         let (runtime, handle) = ThemeManagerRuntime::with_providers(engine, ProviderRegistry::production());
         let mut task = runtime.spawn();
+        // Like the runtime below: a failed serve (e.g. address in use)
+        // is logged, not propagated - the daemon keeps its engine.
+        if let (Some(addr), Some(auth)) = (args.graphql_listen, interface_auth) {
+            let serve_handle = handle.clone();
+            tokio::spawn(async move {
+                if let Err(error) = theme_manager_graphql::serve(serve_handle, addr, auth).await {
+                    warn!(%error, "GraphQL server failed");
+                }
+            });
+        }
         // The configured default theme is applied before READY=1, so
         // `systemctl start` returns with the theme rolled out. A
         // rejection is a warning, not fatal - the daemon still
@@ -105,6 +121,19 @@ fn main() -> miette::Result<()> {
         }
         Ok(())
     })
+}
+
+/// Generates the ephemeral interface token and writes it to
+/// `$XDG_RUNTIME_DIR/theme-manager/auth.token` (mode 0600) - the
+/// credential GraphQL (and later MCP-over-HTTP) clients present as
+/// `Authorization: Bearer` / `connection_init` `authToken`.
+fn generate_interface_auth() -> miette::Result<InterfaceAuth> {
+    let token = AuthToken::generate().into_diagnostic()?;
+    match AuthToken::path(&AppDirs::new(APP_NAME)) {
+        Some(path) => token.write(&path).into_diagnostic()?,
+        None => warn!("$XDG_RUNTIME_DIR is not set - no auth token written; interface clients cannot read the credential"),
+    }
+    Ok(InterfaceAuth { token: Some(token) })
 }
 
 /// `--apply THEME` (§2.3): rolls the theme out through the

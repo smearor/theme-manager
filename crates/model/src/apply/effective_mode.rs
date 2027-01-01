@@ -9,6 +9,7 @@ use std::str::FromStr;
 /// it from `ThemeMode` × the last known `ColorScheme` (§8.4).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[cfg_attr(feature = "async-graphql", derive(async_graphql::Enum))]
 pub enum EffectiveMode {
     /// The dark sets are applied.
     #[default]
