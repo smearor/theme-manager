@@ -21,6 +21,7 @@ pub use apply::ApplyContext;
 pub use apply::ApplyPlan;
 pub use apply::ApplyReport;
 pub use apply::EffectiveMode;
+pub use apply::PendingApply;
 pub use apply::PlannedApply;
 pub use apply::ProviderReport;
 pub use apply::ProviderStatus;
