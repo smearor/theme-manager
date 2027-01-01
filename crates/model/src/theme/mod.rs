@@ -1,9 +1,6 @@
-mod follow;
 mod fragment;
 mod hyprland;
-mod info;
-mod mode;
-mod name;
+mod meta;
 mod palette;
 mod portal;
 mod style;
@@ -12,13 +9,13 @@ mod theme;
 mod theme_wire;
 mod wallpaper;
 
-pub use follow::FollowConfig;
 pub use fragment::ThemeFragment;
 pub use hyprland::HyprlandFragment;
 pub use hyprland::HyprlandSet;
-pub use info::ThemeInfo;
-pub use mode::ThemeMode;
-pub use name::ThemeName;
+pub use meta::FollowConfig;
+pub use meta::ThemeInfo;
+pub use meta::ThemeMode;
+pub use meta::ThemeName;
 pub use palette::PaletteHint;
 pub use palette::ThemeColorSlot;
 pub use palette::ThemePalette;
