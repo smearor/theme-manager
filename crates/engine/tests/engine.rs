@@ -1,8 +1,12 @@
+use smearor_theme_model::ColorScheme;
+use smearor_theme_model::StyleProperty;
 use std::path::PathBuf;
 use std::time::Instant;
 use theme_manager_engine::Engine;
 use theme_manager_engine::EngineError;
+use theme_manager_model::ApplyReport;
 use theme_manager_model::DomainEvent;
+use theme_manager_model::EffectiveMode;
 use theme_manager_model::Label;
 use theme_manager_model::ModelError;
 use theme_manager_model::StyleMode;
@@ -89,16 +93,16 @@ fn apply_plan_resolves_light_fallback() {
     engine
         .apply(
             &ThemeCommand::PortalColorSchemeChanged {
-                scheme: theme_manager_model::ColorScheme::PreferLight,
+                scheme: ColorScheme::PreferLight,
             },
             Instant::now(),
         )
         .expect("scheme");
     let plan = engine.plan(&ThemeName::new("Halloween").expect("name")).expect("plan");
     // Halloween is mode = "dark" - the explicit mode wins over the scheme.
-    assert_eq!(plan.effective_mode, theme_manager_model::EffectiveMode::Dark);
+    assert_eq!(plan.effective_mode, EffectiveMode::Dark);
     let smearor = engine.plan(&ThemeName::new("Smearor").expect("name")).expect("plan");
-    assert_eq!(smearor.effective_mode, theme_manager_model::EffectiveMode::Light);
+    assert_eq!(smearor.effective_mode, EffectiveMode::Light);
     // Smearor has 4 fragments -> 4 steps in provider-name order.
     assert_eq!(smearor.steps.len(), 4);
     let providers: Vec<String> = smearor.steps.iter().map(|step| step.provider.as_str().to_string()).collect();
@@ -110,14 +114,13 @@ fn apply_persists_remember_state() {
     let dir = fixtures().join("valid");
     let state_path = std::env::temp_dir().join(format!("theme-manager-remember-{}.json", std::process::id()));
     let mut engine = Engine::load(dir.join("config.toml"), None, Some(state_path.clone())).expect("load");
-    engine
-        .apply(
-            &ThemeCommand::ApplyTheme {
-                name: ThemeName::new("Halloween").expect("name"),
-            },
-            Instant::now(),
-        )
-        .expect("apply");
+    let pending = engine.begin_apply(&ThemeName::new("Halloween").expect("name")).expect("begin_apply");
+    let report = ApplyReport {
+        theme: pending.plan.theme.clone(),
+        reports: Vec::new(),
+        applied_at: Instant::now(),
+    };
+    engine.record_report(&pending.plan, report, Instant::now());
     let persisted = std::fs::read_to_string(&state_path).expect("state written");
     let state: serde_json::Value = serde_json::from_str(&persisted).expect("json");
     assert_eq!(state["current_theme"], "Halloween");
@@ -140,7 +143,7 @@ fn reported_none_mode_wins_over_config() {
         .apply(
             &ThemeCommand::TargetStyleObserved {
                 label: Label::new("apps").expect("label"),
-                property: theme_manager_model::StyleProperty::ThemeName("adwaita".to_string()),
+                property: StyleProperty::ThemeName(smearor_theme_model::ThemeName::new("adwaita")),
             },
             Instant::now(),
         )

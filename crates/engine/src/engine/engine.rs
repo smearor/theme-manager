@@ -115,11 +115,17 @@ mod tests {
     use smearor_theme_model::ColorScheme;
     use std::collections::BTreeMap;
     use std::time::Instant;
+    use theme_manager_model::ApplyReport;
     use theme_manager_model::DomainEvent;
+    use theme_manager_model::EffectiveMode;
     use theme_manager_model::Label;
+    use theme_manager_model::PaletteHint;
+    use theme_manager_model::ProviderReport;
+    use theme_manager_model::ProviderStatus;
     use theme_manager_model::StyleMode;
     use theme_manager_model::ThemeCommand;
     use theme_manager_model::ThemeName;
+    use theme_manager_model::WallpaperId;
 
     const HALLOWEEN: &str = r##"
 [[themes]]
@@ -159,34 +165,86 @@ named_colors = { window_bg_color = "#fafafa" }
         NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     }
 
+    /// The two-stage path a runtime drives: `begin_apply` →
+    /// `record_report`.
+    fn apply_theme(engine: &mut Engine, name: &str, reports: Vec<ProviderReport>) {
+        let name = ThemeName::new(name).expect("name");
+        let pending = engine.begin_apply(&name).expect("begin_apply");
+        let report = ApplyReport {
+            theme: pending.plan.theme.clone(),
+            reports,
+            applied_at: Instant::now(),
+        };
+        engine.record_report(&pending.plan, report, Instant::now());
+    }
+
     #[test]
-    fn apply_theme_emits_changed_unavailable_applied() {
+    fn apply_theme_is_runtime_orchestrated() {
         let mut engine = engine(HALLOWEEN);
-        let events = engine
-            .apply(
-                &ThemeCommand::ApplyTheme {
-                    name: ThemeName::new("Halloween").expect("name"),
-                },
-                Instant::now(),
-            )
-            .expect("apply");
-        assert!(matches!(events.first(), Some(DomainEvent::ThemeChanged { .. })));
-        assert!(matches!(events.last(), Some(DomainEvent::ThemeApplied { .. })));
+        let result = engine.apply(
+            &ThemeCommand::ApplyTheme {
+                name: ThemeName::new("Halloween").expect("name"),
+            },
+            Instant::now(),
+        );
+        assert!(matches!(result, Err(EngineError::ApplyThemeIsOrchestrated)));
+        assert!(engine.snapshot().current_theme.is_none());
+    }
+
+    #[test]
+    fn begin_apply_then_record_report_emits_the_rollout() {
+        let mut engine = engine(HALLOWEEN);
+        let name = ThemeName::new("Halloween").expect("name");
+        let pending = engine.begin_apply(&name).expect("begin_apply");
+        assert!(matches!(pending.event, DomainEvent::ThemeChanged { .. }));
+        assert_eq!(engine.snapshot().current_theme.map(|name| name.as_str().to_string()), Some("Halloween".to_string()));
+        let report = ApplyReport {
+            theme: name.clone(),
+            reports: pending
+                .plan
+                .steps
+                .iter()
+                .map(|step| ProviderReport {
+                    provider: step.provider,
+                    status: ProviderStatus::Unavailable,
+                    detail: "no provider registered".to_string(),
+                })
+                .collect(),
+            applied_at: Instant::now(),
+        };
+        let events = engine.record_report(&pending.plan, report, Instant::now());
         assert!(events.iter().any(|event| matches!(event, DomainEvent::ProviderUnavailable { .. })));
-        let snapshot = engine.snapshot();
-        assert_eq!(snapshot.current_theme.map(|name| name.as_str().to_string()), Some("Halloween".to_string()));
-        assert!(snapshot.last_apply.is_some());
+        assert!(matches!(events.last(), Some(DomainEvent::ThemeApplied { .. })));
+        assert!(engine.snapshot().last_apply.is_some());
+    }
+
+    #[test]
+    fn record_report_emits_unavailable_only_for_skipped_steps() {
+        let mut engine = engine(HALLOWEEN);
+        let name = ThemeName::new("Halloween").expect("name");
+        let pending = engine.begin_apply(&name).expect("begin_apply");
+        let report = ApplyReport {
+            theme: name,
+            reports: pending
+                .plan
+                .steps
+                .iter()
+                .map(|step| theme_manager_model::ProviderReport {
+                    provider: step.provider,
+                    status: ProviderStatus::Applied,
+                    detail: "applied".to_string(),
+                })
+                .collect(),
+            applied_at: Instant::now(),
+        };
+        let events = engine.record_report(&pending.plan, report, Instant::now());
+        assert!(matches!(events.as_slice(), [DomainEvent::ThemeApplied { .. }]));
     }
 
     #[test]
     fn apply_theme_rejects_unknown_themes() {
         let mut engine = engine(HALLOWEEN);
-        let result = engine.apply(
-            &ThemeCommand::ApplyTheme {
-                name: ThemeName::new("Nope").expect("name"),
-            },
-            Instant::now(),
-        );
+        let result = engine.begin_apply(&ThemeName::new("Nope").expect("name"));
         assert!(matches!(result, Err(EngineError::UnknownTheme { .. })));
         assert!(engine.snapshot().current_theme.is_none());
     }
@@ -203,14 +261,14 @@ named_colors = { window_bg_color = "#fafafa" }
             )
             .expect("scheme");
         let plan = engine.plan(&ThemeName::new("Smearor").expect("name")).expect("plan");
-        assert_eq!(plan.effective_mode, theme_manager_model::EffectiveMode::Light);
+        assert_eq!(plan.effective_mode, EffectiveMode::Light);
     }
 
     #[test]
     fn follow_requires_switch_opt_in_and_hint() {
         let mut engine = engine(HALLOWEEN);
-        let item = theme_manager_model::WallpaperId::new("clip-1").expect("id");
-        let hint = theme_manager_model::PaletteHint {
+        let item = WallpaperId::new("clip-1").expect("id");
+        let hint = PaletteHint {
             named_colors: theme_manager_model::NamedColors::from(BTreeMap::from([("accent_color".to_string(), "#00a1e4".to_string())])),
             ..Default::default()
         };
@@ -227,14 +285,7 @@ named_colors = { window_bg_color = "#fafafa" }
         assert!(events.is_empty());
         // Halloween opts in (follow.enabled) but the global switch is
         // on by default -> apply the theme first.
-        engine
-            .apply(
-                &ThemeCommand::ApplyTheme {
-                    name: ThemeName::new("Halloween").expect("name"),
-                },
-                Instant::now(),
-            )
-            .expect("apply");
+        apply_theme(&mut engine, "Halloween", Vec::new());
         let events = engine
             .apply(
                 &ThemeCommand::WallpaperChanged {

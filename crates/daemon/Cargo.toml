@@ -16,9 +16,11 @@ path = "src/main.rs"
 [dependencies]
 clap.workspace = true
 miette.workspace = true
+serde_json.workspace = true
 smearor-commons-daemon.workspace = true
 theme-manager-engine.workspace = true
 theme-manager-model.workspace = true
+theme-manager-providers.workspace = true
 theme-manager-runtime.workspace = true
 tokio.workspace = true
 tracing.workspace = true

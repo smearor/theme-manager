@@ -1,0 +1,21 @@
+[package]
+name = "theme-manager-providers"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "theme-manager providers: ThemeProvider implementations (Style1 via the process-manager client, Hyprland/Wallpaper/Portal stubs) plus the ProviderRegistry orchestration"
+
+[dependencies]
+futures-util.workspace = true
+process-manager-client.workspace = true
+theme-manager-model.workspace = true
+tokio = { workspace = true, features = ["time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+toml.workspace = true

@@ -22,6 +22,8 @@ use std::path::PathBuf;
 use theme_manager_engine::CONFIG_FILE_NAME;
 use theme_manager_engine::Config;
 use theme_manager_engine::Engine;
+use theme_manager_model::ThemeName;
+use theme_manager_providers::ProviderRegistry;
 use theme_manager_runtime::ThemeManagerRuntime;
 use tokio::runtime::Builder;
 use tokio::runtime::Runtime;
@@ -50,6 +52,11 @@ fn main() -> miette::Result<()> {
     }
     info!(path = %config_path.display(), "loading theme-manager configuration");
     let engine = Engine::load(&config_path, args.themes.clone(), None).map_err(|e| miette!("failed to load {}: {e}", config_path.display()))?;
+    // `--apply THEME`: one-shot mode - roll out through the
+    // production providers, print the report, exit (§2.4).
+    if let Some(theme) = &args.apply {
+        return run_one_shot(engine, theme);
+    }
     let default_theme = engine.default_theme().cloned();
     // Interface flags are parsed already; the servers land in
     // phase 3 - say so instead of silently dropping them.
@@ -64,7 +71,7 @@ fn main() -> miette::Result<()> {
     }
     let runtime_tokio = build_tokio_runtime()?;
     runtime_tokio.block_on(async {
-        let (runtime, handle) = ThemeManagerRuntime::with_engine(engine);
+        let (runtime, handle) = ThemeManagerRuntime::with_providers(engine, ProviderRegistry::production());
         let mut task = runtime.spawn();
         // The configured default theme is applied before READY=1, so
         // `systemctl start` returns with the theme rolled out. A
@@ -95,6 +102,29 @@ fn main() -> miette::Result<()> {
                     Err(error) => warn!(%error, "engine runtime task failed"),
                 }
             }
+        }
+        Ok(())
+    })
+}
+
+/// `--apply THEME` (§2.3): rolls the theme out through the
+/// production provider registry, prints the `ApplyReport` on stdout
+/// and exits - the interface stand-in until Phase 3.
+fn run_one_shot(engine: Engine, theme: &str) -> miette::Result<()> {
+    let name = ThemeName::new(theme).map_err(|error| miette!("invalid theme name '{theme}': {error}"))?;
+    let runtime_tokio = build_tokio_runtime()?;
+    runtime_tokio.block_on(async move {
+        let (runtime, handle) = ThemeManagerRuntime::with_providers(engine, ProviderRegistry::production());
+        let task = runtime.spawn();
+        let result = handle.apply_theme(name.clone()).await;
+        drop(handle);
+        if let Err(error) = task.await {
+            warn!(%error, "engine runtime task failed");
+        }
+        let confirmed = result.map_err(|error| miette!("apply '{name}' failed: {error}"))?;
+        match confirmed.snapshot.last_apply {
+            Some(report) => println!("{}", serde_json::to_string_pretty(&report).into_diagnostic()?),
+            None => warn!("apply confirmed without a report"),
         }
         Ok(())
     })

@@ -4,10 +4,12 @@ use crate::Load;
 use crate::config::Config;
 use crate::registry::ThemeRegistry;
 use std::time::Instant;
+use theme_manager_model::ApplyContext;
+use theme_manager_model::ApplyPlan;
 use theme_manager_model::ApplyReport;
 use theme_manager_model::DomainEvent;
 use theme_manager_model::PaletteHint;
-use theme_manager_model::ProviderReport;
+use theme_manager_model::PendingApply;
 use theme_manager_model::ProviderStatus;
 use theme_manager_model::ThemeCommand;
 use theme_manager_model::ThemeName;
@@ -22,10 +24,10 @@ impl Engine {
     ///
     /// Rejected commands (`EngineError`) mutate nothing and emit
     /// nothing.
-    pub fn apply(&mut self, command: &ThemeCommand, now: Instant) -> Result<Vec<DomainEvent>, EngineError> {
+    pub fn apply(&mut self, command: &ThemeCommand, _now: Instant) -> Result<Vec<DomainEvent>, EngineError> {
         debug!(?command, "apply");
         match command {
-            ThemeCommand::ApplyTheme { name } => self.cmd_apply_theme(name, now),
+            ThemeCommand::ApplyTheme { .. } => Err(EngineError::ApplyThemeIsOrchestrated),
             ThemeCommand::PreviewTheme { name } => self.cmd_preview_theme(name),
             ThemeCommand::SetTargetMode { target, mode } => Ok(vec![self.targets.set_mode(target, *mode)]),
             ThemeCommand::SetFollowEnabled { enabled } => {
@@ -46,35 +48,54 @@ impl Engine {
         }
     }
 
-    /// `ApplyTheme` - resolve the mode, build the plan, mark the
-    /// theme current and report per provider step. Provider
-    /// execution lands in Phase 2; until then every step reports
-    /// `ProviderStatus::Unavailable` (graceful degradation from
-    /// day 1, §17.1.3).
-    fn cmd_apply_theme(&mut self, name: &ThemeName, now: Instant) -> Result<Vec<DomainEvent>, EngineError> {
+    /// `ApplyTheme` stage 1 (§2.3): validates the theme, builds the
+    /// plan, marks it current and returns the `ThemeChanged` event.
+    /// The runtime publishes it, executes the plan through the
+    /// `ProviderRegistry` and hands the report to
+    /// [`record_report`](Self::record_report).
+    pub fn begin_apply(&mut self, name: &ThemeName) -> Result<PendingApply, EngineError> {
         let plan = self.plan(name)?;
-        let report = ApplyReport {
-            theme: name.clone(),
-            reports: plan
-                .steps
-                .iter()
-                .map(|step| ProviderReport {
-                    provider: step.provider,
-                    status: ProviderStatus::Unavailable,
-                    detail: "no provider registered (providers land in phase 2)".to_string(),
-                })
-                .collect(),
-            applied_at: now,
-        };
         self.persisted.current_theme = Some(name.clone());
+        Ok(PendingApply {
+            plan,
+            event: DomainEvent::ThemeChanged { theme: name.clone() },
+        })
+    }
+
+    /// The ambient facts the provider execution needs: the resolved
+    /// mode, the configured targets in their effective modes and
+    /// the per-call timeout.
+    pub fn apply_context(&self, plan: &ApplyPlan) -> ApplyContext {
+        ApplyContext {
+            effective_mode: plan.effective_mode,
+            targets: self.targets.apply_targets(),
+            provider_timeout: ApplyContext::DEFAULT_PROVIDER_TIMEOUT,
+        }
+    }
+
+    /// `ApplyTheme` stage 2 (§2.3): records the rollout, persists
+    /// state, remembers the theme for `remember`/`follow` targets
+    /// and emits the per-step `ProviderUnavailable` events plus the
+    /// final `ThemeApplied` - partial provider failures land in the
+    /// report, not in the event list.
+    pub fn record_report(&mut self, plan: &ApplyPlan, mut report: ApplyReport, now: Instant) -> Vec<DomainEvent> {
+        report.applied_at = now;
         self.rollout.record(plan.effective_mode, report.clone());
-        self.remember(name);
+        self.remember(&plan.theme);
         self.persist_state();
-        let mut events = Vec::with_capacity(plan.steps.len() + 2);
-        events.push(DomainEvent::ThemeChanged { theme: name.clone() });
-        events.extend(plan.steps.iter().map(|step| DomainEvent::ProviderUnavailable { provider: step.provider }));
-        events.push(DomainEvent::ThemeApplied { theme: name.clone(), report });
-        Ok(events)
+        let mut events = Vec::with_capacity(report.reports.len() + 1);
+        events.extend(
+            report
+                .reports
+                .iter()
+                .filter(|report| report.status == ProviderStatus::Unavailable)
+                .map(|report| DomainEvent::ProviderUnavailable { provider: report.provider }),
+        );
+        events.push(DomainEvent::ThemeApplied {
+            theme: plan.theme.clone(),
+            report,
+        });
+        events
     }
 
     /// `PreviewTheme` - the plan without any state change.
