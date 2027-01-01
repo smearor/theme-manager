@@ -1,0 +1,24 @@
+[package]
+name = "theme-manager-daemon"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "theme-managerd: daemon entry point - headless engine runtime behind command/snapshot channels"
+
+[[bin]]
+name = "theme-managerd"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+miette.workspace = true
+smearor-commons-daemon.workspace = true
+theme-manager-engine.workspace = true
+theme-manager-model.workspace = true
+theme-manager-runtime.workspace = true
+tokio.workspace = true
+tracing.workspace = true
