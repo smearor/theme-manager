@@ -26,3 +26,11 @@ theme-manager-model.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 xdg.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+smearor-commons-daemon.workspace = true
+theme-manager-engine.workspace = true
+theme-manager-graphql.workspace = true
+theme-manager-runtime.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "time"] }

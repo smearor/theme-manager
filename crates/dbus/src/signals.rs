@@ -51,20 +51,53 @@ impl SnapshotDiff for ThemeManagerService {
     /// standard `org.freedesktop.DBus.Properties.PropertiesChanged`
     /// signal.
     async fn emit_properties_changed(&self, emitter: &SignalEmitter<'_>, previous: &ThemeSnapshot, next: &ThemeSnapshot) {
-        if previous.current_theme != next.current_theme {
-            let _ = self.current_theme_changed(emitter).await;
-        }
-        if previous.theme_names() != next.theme_names() {
-            let _ = self.available_themes_changed(emitter).await;
-        }
-        if previous.effective_mode != next.effective_mode {
-            let _ = self.effective_mode_changed(emitter).await;
-        }
-        if previous.follow_enabled != next.follow_enabled {
-            let _ = self.follow_enabled_changed(emitter).await;
-        }
-        if targets_map(&previous.targets) != targets_map(&next.targets) {
-            let _ = self.targets_changed(emitter).await;
+        for property in changed_properties(previous, next) {
+            let _ = match property {
+                Property::CurrentTheme => self.current_theme_changed(emitter).await,
+                Property::AvailableThemes => self.available_themes_changed(emitter).await,
+                Property::EffectiveMode => self.effective_mode_changed(emitter).await,
+                Property::FollowEnabled => self.follow_enabled_changed(emitter).await,
+                Property::Targets => self.targets_changed(emitter).await,
+            };
         }
     }
+}
+
+/// A `io.smearor.ThemeManager1` property as diffed by
+/// [`changed_properties`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Property {
+    /// `CurrentTheme` moved.
+    CurrentTheme,
+    /// `AvailableThemes` moved.
+    AvailableThemes,
+    /// `EffectiveMode` moved.
+    EffectiveMode,
+    /// `FollowEnabled` moved.
+    FollowEnabled,
+    /// `Targets` moved.
+    Targets,
+}
+
+/// The properties that moved between `previous` and `next`, in
+/// declaration order - the pure core of `emit_properties_changed`,
+/// testable without a `SignalEmitter`.
+pub(crate) fn changed_properties(previous: &ThemeSnapshot, next: &ThemeSnapshot) -> Vec<Property> {
+    let mut changed = Vec::with_capacity(5);
+    if previous.current_theme != next.current_theme {
+        changed.push(Property::CurrentTheme);
+    }
+    if previous.theme_names() != next.theme_names() {
+        changed.push(Property::AvailableThemes);
+    }
+    if previous.effective_mode != next.effective_mode {
+        changed.push(Property::EffectiveMode);
+    }
+    if previous.follow_enabled != next.follow_enabled {
+        changed.push(Property::FollowEnabled);
+    }
+    if targets_map(&previous.targets) != targets_map(&next.targets) {
+        changed.push(Property::Targets);
+    }
+    changed
 }

@@ -167,3 +167,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `shell-completions print|install` generates bash/zsh/fish
   scripts from the clap tree locally; a `debug_assert` test pins
   the command tree.
+- §3.7 interface test suites: `graphql` in-process schema tests
+  (query projections, `setTheme` event+flip, `previewTheme`,
+  `themeEvents` filter, `stateChanged` seed, `BAD_USER_INPUT`
+  extensions), `mcp` tool/`Parameters`/`CallToolResult` tests plus
+  the `remote_mutation = "off"` rejection path and default
+  `ThemeResources`, `dbus` method→command→event + property tests
+  (the `PropertiesChanged` diff extracted into the pure
+  `changed_properties` helper - `emit_properties_changed` iterates
+  it now), `client` round-trips against a real `serve` testserver
+  (query/mutation, subscription reception, bearer
+  accepted/rejected paths) and `cli` golden-output runs of
+  `CARGO_BIN_EXE_theme-ctl` per subcommand incl. `--json`,
+  endpoint and `--token` error paths.

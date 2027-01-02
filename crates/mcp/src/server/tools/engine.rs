@@ -21,7 +21,7 @@ impl ThemeManagerMcp {
     /// Switches the follow pipeline globally - confirmed on
     /// `FollowToggled`.
     #[tool(description = "Enable or disable the wallpaper-hint follow pipeline globally.")]
-    async fn theme_set_follow(&self, Parameters(args): Parameters<SetFollowArgs>) -> Result<CallToolResult, ErrorData> {
+    pub(crate) async fn theme_set_follow(&self, Parameters(args): Parameters<SetFollowArgs>) -> Result<CallToolResult, ErrorData> {
         self.check_policy()?;
         let enabled = args.enabled;
         let confirmed = self
@@ -38,7 +38,7 @@ impl ThemeManagerMcp {
     /// Reloads `config.toml` and `themes.toml` - confirmed on
     /// `ConfigReloaded`.
     #[tool(description = "Reload config.toml and themes.toml from disk.")]
-    async fn theme_reload(&self) -> Result<CallToolResult, ErrorData> {
+    pub(crate) async fn theme_reload(&self) -> Result<CallToolResult, ErrorData> {
         self.check_policy()?;
         let confirmed = self.handle.reload().await.map_err(dispatch_error)?;
         Ok(CallToolResult::success(vec![ContentBlock::text(json_pretty(&Applied::from(confirmed))?)]))

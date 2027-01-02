@@ -23,7 +23,7 @@ impl ThemeManagerMcp {
     /// Sets one target's participation mode - confirmed on the
     /// matching `TargetModeChanged`.
     #[tool(description = "Set a style target's StyleMode (none/fixed/remember/follow) - controls participation and persistence.")]
-    async fn theme_set_target_mode(&self, Parameters(args): Parameters<SetTargetModeArgs>) -> Result<CallToolResult, ErrorData> {
+    pub(crate) async fn theme_set_target_mode(&self, Parameters(args): Parameters<SetTargetModeArgs>) -> Result<CallToolResult, ErrorData> {
         self.check_policy()?;
         let matches = {
             let target = args.target.clone();
@@ -46,7 +46,7 @@ impl ThemeManagerMcp {
     /// Clears a target's permanent named-color overrides - emits no
     /// event; the returned snapshot carries the cleared overrides.
     #[tool(description = "Clear a style target's permanently remembered named-color overrides.")]
-    async fn theme_clear_target_overrides(&self, Parameters(args): Parameters<ClearTargetOverridesArgs>) -> Result<CallToolResult, ErrorData> {
+    pub(crate) async fn theme_clear_target_overrides(&self, Parameters(args): Parameters<ClearTargetOverridesArgs>) -> Result<CallToolResult, ErrorData> {
         self.check_policy()?;
         let confirmed = self
             .handle

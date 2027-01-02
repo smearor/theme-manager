@@ -186,3 +186,107 @@ impl ThemeManagerService {
     #[zbus(signal)]
     pub async fn theme_events_lagged(emitter: &SignalEmitter<'_>, skipped: u64) -> zbus::Result<()>;
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::service::ThemeManagerService;
+    use crate::signals::Property;
+    use crate::signals::changed_properties;
+    use std::sync::atomic::AtomicU64;
+    use std::sync::atomic::Ordering;
+    use theme_manager_engine::ConfigFile;
+    use theme_manager_engine::Engine;
+    use theme_manager_engine::ThemeRegistry;
+    use theme_manager_engine::ThemesFile;
+    use theme_manager_runtime::ThemeManagerRuntime;
+
+    const HALLOWEEN: &str = r##"
+[[themes]]
+name = "Halloween"
+mode = "dark"
+
+[themes.style.dark]
+named_colors = { accent_color = "#ff6b00" }
+"##;
+
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+
+    /// A service wired to a freshly spawned runtime (no persistence).
+    fn running_service() -> (tokio::task::JoinHandle<()>, ThemeManagerService) {
+        let registry = ThemeRegistry::new(toml::from_str::<ThemesFile>(HALLOWEEN).expect("themes parse").themes).expect("valid themes");
+        let config = ConfigFile::default().into_config(None).expect("valid config");
+        let state_path =
+            std::env::temp_dir().join(format!("theme-manager-dbus-iface-test-{}-{}.json", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let (runtime, handle) = ThemeManagerRuntime::with_engine(Engine::new(config, registry, None, state_path));
+        (runtime.spawn(), ThemeManagerService::new(handle))
+    }
+
+    /// `ListThemes`/`DescribeTheme` return the `a{sv}` dicts of the
+    /// registry.
+    #[tokio::test]
+    async fn list_and_describe_themes() {
+        let (_task, service) = running_service();
+        let themes = service.list_themes().await;
+        assert_eq!(themes.len(), 1);
+        let described = service.describe_theme("Halloween").await.expect("describe");
+        assert_eq!(described["name"].to_string(), "\"Halloween\"");
+        assert!(service.describe_theme("Nope").await.is_err());
+    }
+
+    /// `SetTheme` confirms on `ThemeApplied` and flips the
+    /// `CurrentTheme` property; the snapshot diff flags exactly that
+    /// property.
+    #[tokio::test]
+    async fn set_theme_flips_current_theme() {
+        let (_task, service) = running_service();
+        assert_eq!(service.current_theme().await, "");
+        let before = service.handle().snapshot();
+        service.set_theme("Halloween").await.expect("set");
+        let after = service.handle().snapshot();
+        assert_eq!(service.current_theme().await, "Halloween");
+        assert_eq!(changed_properties(&before, &after), vec![Property::CurrentTheme]);
+    }
+
+    /// `PreviewTheme` returns the `ApplyPlan` dict without flipping
+    /// state.
+    #[tokio::test]
+    async fn preview_theme_does_not_apply() {
+        let (_task, service) = running_service();
+        let plan = service.preview_theme("Halloween").await.expect("preview");
+        assert_eq!(plan["theme"].to_string(), "\"Halloween\"");
+        assert_eq!(service.current_theme().await, "");
+    }
+
+    /// `SetTargetMode` creates unknown labels (targets may appear
+    /// before their config); a malformed mode and
+    /// `ClearTargetOverrides` on an unknown label surface
+    /// `InvalidArgs`.
+    #[tokio::test]
+    async fn target_mode_args() {
+        let (_task, service) = running_service();
+        service.set_target_mode("bogus", "follow").await.expect("create");
+        let before = service.handle().snapshot();
+        service.set_target_mode("bogus", "fixed").await.expect("update");
+        let after = service.handle().snapshot();
+        assert_eq!(changed_properties(&before, &after), vec![Property::Targets]);
+        assert!(service.set_target_mode("bogus", "nonsense").await.is_err());
+        assert!(service.clear_target_overrides("missing").await.is_err());
+    }
+
+    /// `SetFollowEnabled` / `FollowEnabled` (rw property) toggle the
+    /// snapshot's follow switch.
+    #[tokio::test]
+    async fn follow_enabled_property_roundtrip() {
+        let (_task, service) = running_service();
+        let initial = service.follow_enabled().await;
+        service.set_follow_enabled(!initial).await.expect("set");
+        assert_eq!(service.follow_enabled().await, !initial);
+    }
+
+    /// `AvailableThemes` mirrors the registry names.
+    #[tokio::test]
+    async fn available_themes_property() {
+        let (_task, service) = running_service();
+        assert_eq!(service.available_themes().await, vec!["Halloween".to_string()]);
+    }
+}

@@ -11,6 +11,6 @@ pub(crate) async fn run(client: &ThemeManagerClient, label: &Label, json: bool) 
     if json {
         return out::json(&applied);
     }
-    out::applied("clear-overrides", &applied);
+    out::applied("clear", &applied);
     Ok(())
 }

@@ -22,3 +22,7 @@ theme-manager-model = { workspace = true, features = ["schemars"] }
 theme-manager-runtime.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "time"] }
+toml.workspace = true
