@@ -13,7 +13,7 @@ use theme_manager_model::schema;
 /// the broadcast channel dropped events faster than the subscriber
 /// consumed them - subscribers should re-read
 /// [`crate::ThemeManagerClient::snapshot`] to resynchronize.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub enum ThemeEvent {
     /// A domain event of the theme manager.
     Domain(DomainEvent),

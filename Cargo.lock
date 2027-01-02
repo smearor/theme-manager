@@ -419,6 +419,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "clap_complete"
+version = "4.6.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a35200383f20018d41c14d1ab19c1727c697f544492143f7d93aa39f0187848"
+dependencies = [
+ "clap",
+]
+
+[[package]]
 name = "clap_derive"
 version = "4.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2541,7 +2550,7 @@ checksum = "b6aa7f1a21ff270100763253ce249fb77ec7838eb9cf1607f9ce5c900478484e"
 [[package]]
 name = "smearor-commons-animation"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "serde",
  "smearor-commons-geometry",
@@ -2550,7 +2559,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-color"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "schemars",
  "serde",
@@ -2561,7 +2570,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-contract"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "serde",
  "thiserror 2.0.31",
@@ -2571,7 +2580,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-daemon"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "async-graphql",
  "axum",
@@ -2587,7 +2596,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-dbus"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "serde",
  "serde_json",
@@ -2600,7 +2609,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "serde",
  "zbus",
@@ -2609,7 +2618,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-layer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "serde",
  "smearor-commons-geometry",
@@ -2620,7 +2629,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-timing"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "serde",
  "zbus",
@@ -2629,7 +2638,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#a5bd48e7578653bac5fe1263dceb3e6a30c33b11"
+source = "git+https://github.com/smearor/smearor-commons.git#706b6ed633525c9d19ec1370546c32f589f91b54"
 dependencies = [
  "serde",
  "serde_json",
@@ -2847,6 +2856,24 @@ dependencies = [
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "theme-manager-cli"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "clap_complete",
+ "futures-util",
+ "miette",
+ "serde",
+ "serde_json",
+ "smearor-theme-model",
+ "theme-manager-client",
+ "theme-manager-model",
+ "thiserror 2.0.31",
+ "tokio",
+ "xdg",
 ]
 
 [[package]]
@@ -3808,6 +3835,12 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+
+[[package]]
+name = "xdg"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2fb433233f2df9344722454bc7e96465c9d03bff9d77c248f9e7523fe79585b5"
 
 [[package]]
 name = "yansi"

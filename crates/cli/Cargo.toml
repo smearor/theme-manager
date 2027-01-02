@@ -1,0 +1,28 @@
+[package]
+name = "theme-manager-cli"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "theme-ctl: command line frontend for theme-managerd."
+
+[[bin]]
+name = "theme-ctl"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+clap_complete.workspace = true
+futures-util.workspace = true
+miette.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smearor-theme-model.workspace = true
+theme-manager-client.workspace = true
+theme-manager-model.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+xdg.workspace = true

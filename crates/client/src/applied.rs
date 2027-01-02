@@ -1,6 +1,7 @@
 //! `Applied` - a confirmed mutation's result, mirroring the
 //! schema's `Applied` type.
 
+use serde::Serialize;
 use theme_manager_model::ThemeSnapshot;
 
 use crate::ThemeEvent;
@@ -12,7 +13,7 @@ use crate::ThemeEvent;
 /// `event` is `None` for commands that apply without emitting (e.g.
 /// `clearTargetOverrides`) - their ack is the confirmation and the
 /// snapshot carries the effect.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Applied {
     /// The event that confirmed the command, if it emitted one.
     pub event: Option<ThemeEvent>,

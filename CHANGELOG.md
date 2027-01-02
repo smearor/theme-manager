@@ -147,3 +147,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (explicit → `~/.config/theme-manager/client.toml` →
   `$XDG_RUNTIME_DIR/theme-manager/auth.token`), riding as
   `Authorization: Bearer` and WS `connection_init` `authToken`.
+- `crates/cli` (Phase 3.5): `theme-ctl`, the clap-derive remote
+  control on `theme-manager-client`. One subcommand per schema
+  field - `list`/`current`/`snapshot` (queries), `set`/`preview`/
+  `mode`/`follow`/`clear-overrides`/`reload` (mutations, confirmed
+  on their events with the `Applied` projection printed per
+  provider), `watch`/`watch-state` (subscriptions: `KIND summary`
+  lines resp. repeated snapshots until Ctrl+C). `--json` switches
+  every printer to a pretty JSON document (`Applied`/`ThemeEvent`
+  gained `Serialize` for it); the workspace `clap` gained the `env`
+  feature. Global flags `--endpoint` (`THEME_MANAGER_ENDPOINT`,
+  default `http://127.0.0.1:7280/graphql`) and `--token`
+  (`THEME_MANAGER_TOKEN` - for remote daemons; locally
+  `client.toml`/the runtime-dir token resolve automatically).
+  `shell-completions print|install` generates bash/zsh/fish
+  scripts from the clap tree locally; a `debug_assert` test pins
+  the command tree.
