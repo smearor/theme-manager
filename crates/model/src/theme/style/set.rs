@@ -16,11 +16,14 @@ use tracing::warn;
 pub struct StyleSet {
     /// libadwaita/app named-color overrides (`accent_color`,
     /// `window_bg_color`, ...).
+    #[serde(skip_serializing_if = "NamedColors::is_empty")]
     pub named_colors: NamedColors,
     /// The 5-slot Smearor palette - merged into `named_colors` as
     /// `theme_color_1..5` before the push.
+    #[serde(skip_serializing_if = "ThemePalette::is_empty")]
     pub palette: ThemePalette,
     /// Optional stylesheet pushed via the `Stylesheet` property.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub stylesheet: Option<StylesheetSource>,
 }
 

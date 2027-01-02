@@ -28,6 +28,8 @@ use theme_manager_engine::APP_NAME;
 use theme_manager_engine::CONFIG_FILE_NAME;
 use theme_manager_engine::Config;
 use theme_manager_engine::Engine;
+use theme_manager_engine::Load;
+use theme_manager_engine::migrate_themes;
 use theme_manager_graphql::GraphqlInterface;
 use theme_manager_graphql::InterfaceAuth;
 use theme_manager_mcp::McpInterface;
@@ -59,6 +61,13 @@ fn main() -> miette::Result<()> {
         // default pair instead of dying on the I/O error.
         default_config::seed(&config_path).into_diagnostic()?;
         info!(path = %config_path.display(), "no configuration found - seeded defaults");
+    }
+    // `--migrate-themes OLD.toml`: one-shot conversion to the new
+    // themes schema - writes next to the resolved themes path and
+    // exits (§4.1). Runs before the engine so a bad old file never
+    // blocks the daemon itself.
+    if let Some(old_path) = &args.migrate_themes {
+        return run_migrate_themes(&config_path, &args, old_path);
     }
     info!(path = %config_path.display(), "loading theme-manager configuration");
     let engine = Engine::load(&config_path, args.themes.clone(), None).map_err(|e| miette!("failed to load {}: {e}", config_path.display()))?;
@@ -185,4 +194,23 @@ async fn shutdown_signal() {
         std::future::pending::<()>().await;
     }
     info!("shutdown signal received");
+}
+
+/// `--migrate-themes OLD.toml` (§4.1): converts the launcher-era
+/// themes file to the new schema at the resolved themes location and
+/// exits. The output path follows the normal precedence -
+/// `--themes` > `config.themes_path` > config-dir sibling.
+fn run_migrate_themes(config_path: &Path, args: &Args, old_path: &Path) -> miette::Result<()> {
+    let config = Config::load(config_path).map_err(|e| miette!("failed to load {}: {e}", config_path.display()))?;
+    let out_path = config.resolved_themes_path(args.themes.as_deref(), config_path);
+    info!(old = %old_path.display(), out = %out_path.display(), "migrating themes.toml");
+    let report = migrate_themes(old_path, &out_path).map_err(|e| miette!("migration failed: {e}"))?;
+    println!("migrated {} themes -> {}", report.themes, report.out_path.display());
+    for path in &report.css_files {
+        println!("  css: {}", path.display());
+    }
+    for warning in &report.warnings {
+        warn!("{warning}");
+    }
+    Ok(())
 }

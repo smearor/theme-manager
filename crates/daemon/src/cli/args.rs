@@ -36,6 +36,12 @@ pub struct Args {
     /// `ApplyReport` is printed on stdout.
     #[arg(long, value_name = "THEME")]
     pub apply: Option<String>,
+    /// Converts a launcher-era `themes.toml` (OLD path) into the new
+    /// schema and writes it to the resolved themes location
+    /// (`--themes` > `config.themes_path` > config-dir sibling), then
+    /// exits - the §4.1 one-shot migration.
+    #[arg(long, value_name = "OLD_TOML")]
+    pub migrate_themes: Option<PathBuf>,
     /// Service management commands; the daemon starts when absent.
     #[command(subcommand)]
     pub command: Option<Commands>,

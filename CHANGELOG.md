@@ -33,6 +33,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `--migrate-themes OLD.toml` (§4.1): one-shot conversion of a
+  launcher-era `themes.toml` (`css_files_*` + `[themes.colors.*]`
+  5-slot colors + `wallpaper_theme`) into the new schema - CSS files
+  are materialized under `themes/` next to the output (several files
+  concatenated), `colors` becomes `palette` (merged at apply as
+  `theme_color_1..5`), `wallpaper_theme` becomes `scene` flagged for
+  manual review. Writes to the resolved themes path
+  (`--themes` > `config.themes_path` > config-dir sibling) and
+  round-trip-proves the output through `ThemesFile`.
 - `crates/providers` (Phase 2.3): `ProviderRegistry` with parallel
   `apply_all` (per-step timeout), the real `StyleProvider` pushing
   `StyleSet`s through the process-manager GraphQL client

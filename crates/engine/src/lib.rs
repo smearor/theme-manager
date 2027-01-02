@@ -13,6 +13,7 @@ mod config;
 mod engine;
 mod error;
 mod load;
+mod migrate;
 mod persistence;
 mod registry;
 
@@ -26,6 +27,8 @@ pub use config::ThemesFile;
 pub use engine::Engine;
 pub use error::EngineError;
 pub use load::Load;
+pub use migrate::MigrationReport;
+pub use migrate::migrate_themes;
 pub use persistence::PersistedState;
 pub use persistence::STATE_FILE_NAME;
 pub use registry::ThemeRegistry;
