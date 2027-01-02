@@ -123,17 +123,13 @@ fn main() -> miette::Result<()> {
     })
 }
 
-/// Generates the ephemeral interface token and writes it to
-/// `$XDG_RUNTIME_DIR/theme-manager/auth.token` (mode 0600) - the
-/// credential GraphQL (and later MCP-over-HTTP) clients present as
-/// `Authorization: Bearer` / `connection_init` `authToken`.
+/// Issues the ephemeral interface token - written to
+/// `$XDG_RUNTIME_DIR/theme-manager/auth.token` (mode 0600) by
+/// [`AuthToken::issue`] - as the credential GraphQL (and later
+/// MCP-over-HTTP) clients present as `Authorization: Bearer` /
+/// `connection_init` `authToken`.
 fn generate_interface_auth() -> miette::Result<InterfaceAuth> {
-    let token = AuthToken::generate().into_diagnostic()?;
-    match AuthToken::path(&AppDirs::new(APP_NAME)) {
-        Some(path) => token.write(&path).into_diagnostic()?,
-        None => warn!("$XDG_RUNTIME_DIR is not set - no auth token written; interface clients cannot read the credential"),
-    }
-    Ok(InterfaceAuth::bearer(token))
+    Ok(InterfaceAuth::bearer(AuthToken::issue(&AppDirs::new(APP_NAME)).into_diagnostic()?))
 }
 
 /// `--apply THEME` (§2.3): rolls the theme out through the

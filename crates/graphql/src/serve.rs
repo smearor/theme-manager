@@ -98,11 +98,11 @@ async fn graphiql() -> impl IntoResponse {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use smearor_commons_daemon::AuthToken;
     use std::process;
     use std::sync::atomic::AtomicU64;
     use std::sync::atomic::Ordering;
     use std::time::Duration;
-    use smearor_commons_daemon::AuthToken;
     use theme_manager_engine::ConfigFile;
     use theme_manager_engine::Engine;
     use theme_manager_engine::ThemeRegistry;
