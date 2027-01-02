@@ -10,11 +10,22 @@ use theme_manager_model::ThemeName;
 /// Top-level subcommands of `theme-ctl`.
 #[derive(Debug, Subcommand)]
 pub enum Commands {
-    /// All configured themes (query `themes`).
-    List,
+    /// All configured themes (query `themes`) - `--verbose`
+    /// prints one detail block per theme.
+    List {
+        /// Per-theme detail projection instead of the table.
+        #[arg(short, long)]
+        verbose: bool,
+    },
     /// The currently applied theme and effective mode (queries
-    /// `current` + `snapshot`).
-    Current,
+    /// `current` + `snapshot`) - `--verbose` prints the complete
+    /// state projection.
+    Current {
+        /// The full `ThemeSnapshot` projection instead of the
+        /// one-line summary.
+        #[arg(short, long)]
+        verbose: bool,
+    },
     /// The complete state projection - themes, effective mode,
     /// follow switch, targets, last rollout (query `snapshot`).
     Snapshot,
@@ -54,7 +65,8 @@ pub enum Commands {
     },
     /// Clear target LABEL's permanently remembered named-color
     /// overrides (mutation `clearTargetOverrides`).
-    ClearOverrides {
+    #[command(visible_alias = "clear-overrides")]
+    Clear {
         /// The style target's PM label.
         #[arg(value_parser = |label: &str| label.parse::<Label>())]
         label: Label,

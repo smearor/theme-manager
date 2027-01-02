@@ -5,13 +5,22 @@ use crate::out;
 use theme_manager_client::ThemeManagerClient;
 
 /// Prints the currently applied theme plus the effective mode the
-/// engine resolved for it.
-pub(crate) async fn run(client: &ThemeManagerClient, json: bool) -> Result<(), CliError> {
-    let current = client.current().await?;
-    let effective_mode = client.snapshot().await?.effective_mode;
+/// engine resolved for it; `--verbose` prints the complete snapshot
+/// projection instead (the §3.6 snapshot row).
+pub(crate) async fn run(client: &ThemeManagerClient, verbose: bool, json: bool) -> Result<(), CliError> {
+    let snapshot = client.snapshot().await?;
     if json {
-        return out::json(&(current.as_ref().map(|theme| &theme.name), effective_mode));
+        let current = client.current_theme().await?;
+        if verbose {
+            return out::json(&snapshot);
+        }
+        return out::json(&(current.as_ref().map(|theme| &theme.name), snapshot.effective_mode));
     }
-    out::current(current.as_ref(), effective_mode);
+    if verbose {
+        out::snapshot(&snapshot);
+    } else {
+        let current = client.current_theme().await?;
+        out::current(current.as_ref(), snapshot.effective_mode);
+    }
     Ok(())
 }

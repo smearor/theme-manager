@@ -107,7 +107,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   topic `#[tool_router]`s mirror the `ThemeCommand` surface -
   `theme_list`/`theme_get` project the snapshot's `ThemeInfo`s,
   `theme_set` resolves on `ThemeApplied` and returns the pretty-JSON
-  `ApplyReport`, `theme_preview` returns the `ApplyPlan` without
+  `ApplyReport`, `theme_get` takes an optional `name` (the current
+  theme when omitted - §3.6 serves both rows through one tool),
+  `theme_preview` returns the `ApplyPlan` without
   applying, `theme_set_target_mode`/`theme_clear_target_overrides`/
   `theme_set_follow`/`theme_reload` confirm through
   `send_confirmed` (event-less commands return an `Applied`
@@ -128,11 +130,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the interface `AuthToken` with GraphQL.
 - `crates/client` (Phase 3.4): the cynic-based GraphQL client.
   `ThemeManagerClient` covers the full schema surface - queries
-  `themes`/`theme`/`snapshot`/`current`, mutations `set_theme`/
-  `preview_theme`/`set_target_mode`/`set_follow_enabled`/
-  `clear_target_overrides`/`reload`, subscriptions `theme_events`/
-  `state_changes` (each in a single-connection `_stream` variant and
-  a reconnecting variant with 250 ms→5 s backoff). cynic fragments
+  `list_themes`/`describe_theme`/`snapshot`/`current_theme`,
+  mutations `set_theme`/`preview_theme`/`set_target_mode`/
+  `set_follow_enabled`/`clear_target_overrides`/`reload`,
+  subscriptions `subscribe_events`/`state_changes` (each in a
+  single-connection `_stream` variant and a reconnecting variant
+  with 250 ms→5 s backoff). cynic fragments
   checked against `crates/graphql/schema.graphql` at compile time
   are selection markers only; the `wire/` types decode the
   camelCase/`SCREAMING_SNAKE_CASE` responses and convert into model
@@ -149,8 +152,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Authorization: Bearer` and WS `connection_init` `authToken`.
 - `crates/cli` (Phase 3.5): `theme-ctl`, the clap-derive remote
   control on `theme-manager-client`. One subcommand per schema
-  field - `list`/`current`/`snapshot` (queries), `set`/`preview`/
-  `mode`/`follow`/`clear-overrides`/`reload` (mutations, confirmed
+  field - `list`/`current`/`snapshot` (queries; `list -v` prints
+  the per-theme detail blocks, `current -v` the full projection),
+  `set`/`preview`/`mode`/`follow`/`clear`/`reload` (mutations, confirmed
   on their events with the `Applied` projection printed per
   provider), `watch`/`watch-state` (subscriptions: `KIND summary`
   lines resp. repeated snapshots until Ctrl+C). `--json` switches

@@ -11,7 +11,7 @@ use theme_manager_client::ThemeManagerClient;
 /// (or a JSON line with `--json`) - until the stream ends or Ctrl+C
 /// stops it.
 pub(crate) async fn run(client: &ThemeManagerClient, json: bool) -> Result<(), CliError> {
-    let events = client.theme_events(&ThemeEventsFilter::all()).await?;
+    let events = client.subscribe_events(&ThemeEventsFilter::all()).await?;
     pin_mut!(events);
     loop {
         tokio::select! {

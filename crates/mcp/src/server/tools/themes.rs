@@ -13,6 +13,7 @@ use theme_manager_model::ThemeCommand;
 use crate::server::theme_manager_mcp::ThemeManagerMcp;
 use crate::server::theme_manager_mcp::dispatch_error;
 use crate::server::tools::json_pretty;
+use crate::tool_args::ThemeGetArgs;
 use crate::tool_args::ThemeNameArgs;
 
 /// Theme lifecycle tools.
@@ -25,16 +26,21 @@ impl ThemeManagerMcp {
         Ok(CallToolResult::success(vec![ContentBlock::text(json_pretty(&themes)?)]))
     }
 
-    /// Shows one theme's display projection.
-    #[tool(description = "Show one theme by name (display projection with fragment summary).")]
-    async fn theme_get(&self, Parameters(args): Parameters<ThemeNameArgs>) -> Result<CallToolResult, ErrorData> {
-        let info = self
-            .handle
-            .snapshot()
+    /// Shows one theme's display projection - the current theme when
+    /// `name` is omitted.
+    #[tool(description = "Show a theme by name (display projection with fragment summary); omit `name` for the currently applied theme.")]
+    async fn theme_get(&self, Parameters(args): Parameters<ThemeGetArgs>) -> Result<CallToolResult, ErrorData> {
+        let snapshot = self.handle.snapshot();
+        let name = args
+            .name
+            .as_ref()
+            .or(snapshot.current_theme.as_ref())
+            .ok_or_else(|| ErrorData::invalid_params("no theme applied and no `name` given", None))?;
+        let info = snapshot
             .themes
             .into_iter()
-            .find(|info| info.name == args.name)
-            .ok_or_else(|| ErrorData::invalid_params(format!("unknown theme '{}'", args.name), None))?;
+            .find(|info| &info.name == name)
+            .ok_or_else(|| ErrorData::invalid_params(format!("unknown theme '{name}'"), None))?;
         Ok(CallToolResult::success(vec![ContentBlock::text(json_pretty(&info)?)]))
     }
 

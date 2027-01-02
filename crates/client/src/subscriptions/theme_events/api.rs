@@ -19,7 +19,7 @@ impl ThemeManagerClient {
     /// a single WebSocket connection; transport failures end the
     /// stream. For a stream that reconnects with backoff use
     /// [`ThemeManagerClient::theme_events`].
-    pub async fn theme_event_stream(
+    pub async fn subscribe_events_stream(
         &self,
         filter: &ThemeEventsFilter,
     ) -> Result<impl Stream<Item = Result<ThemeEvent, ClientError>> + Send + 'static, ClientError> {
@@ -38,7 +38,10 @@ impl ThemeManagerClient {
     /// resynchronize (the stream does not synthesize a `LAGGED`
     /// item). The first connection failure surfaces as the returned
     /// `Err` - subsequent drops continue inside the stream.
-    pub async fn theme_events(&self, filter: &ThemeEventsFilter) -> Result<impl Stream<Item = Result<ThemeEvent, ClientError>> + Send + 'static, ClientError> {
+    pub async fn subscribe_events(
+        &self,
+        filter: &ThemeEventsFilter,
+    ) -> Result<impl Stream<Item = Result<ThemeEvent, ClientError>> + Send + 'static, ClientError> {
         let operation = StreamingOperation::<ThemeEventsSub, _>::subscription(filter.clone());
         let payload = serde_json::to_value(operation).map_err(ClientError::Decode)?;
         // Fail fast on an unreachable daemon or a rejected token -

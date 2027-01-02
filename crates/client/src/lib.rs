@@ -21,7 +21,7 @@
 //!
 //! # async fn example() -> Result<(), ClientError> {
 //! let client = ThemeManagerClient::new_default()?;
-//! for theme in client.themes().await? {
+//! for theme in client.list_themes().await? {
 //!     println!("{} - {}", theme.name, theme.description);
 //! }
 //! # Ok(())

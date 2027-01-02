@@ -21,14 +21,14 @@ use theme_manager_client::ThemeManagerClient;
 /// the printers to JSON output.
 pub(crate) async fn run(client: &ThemeManagerClient, command: &Commands, json: bool) -> Result<(), CliError> {
     match command {
-        Commands::List => list::run(client, json).await,
-        Commands::Current => current::run(client, json).await,
+        Commands::List { verbose } => list::run(client, *verbose, json).await,
+        Commands::Current { verbose } => current::run(client, *verbose, json).await,
         Commands::Snapshot => snapshot::run(client, json).await,
         Commands::Set { name } => set::run(client, name, json).await,
         Commands::Preview { name } => preview::run(client, name, json).await,
         Commands::Mode { label, mode } => mode::run(client, label, *mode, json).await,
         Commands::Follow { enabled } => follow::run(client, *enabled, json).await,
-        Commands::ClearOverrides { label } => clear_overrides::run(client, label, json).await,
+        Commands::Clear { label } => clear_overrides::run(client, label, json).await,
         Commands::Reload => reload::run(client, json).await,
         Commands::Watch => watch::run(client, json).await,
         Commands::WatchState => watch_state::run(client, json).await,

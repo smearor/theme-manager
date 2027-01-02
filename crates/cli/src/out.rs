@@ -40,6 +40,31 @@ pub(crate) fn themes(themes: &[ThemeInfo]) {
     }
 }
 
+/// One detail block per theme - all `ThemeInfo` fields, for
+/// `list --verbose` (the §3.6 theme-detail row).
+pub(crate) fn themes_verbose(themes: &[ThemeInfo]) {
+    for theme in themes {
+        println!("{}", theme.name);
+        println!("  description: {}", theme.description);
+        println!("  mode:        {}", format!("{:?}", theme.mode).to_lowercase());
+        let providers = theme
+            .providers
+            .iter()
+            .map(|provider| format!("{provider:?}").to_lowercase())
+            .collect::<Vec<_>>()
+            .join(", ");
+        println!("  providers:   {providers}");
+        println!("  follow:      {}", if theme.follow_enabled { "on" } else { "off" });
+        if let Some(icon) = &theme.preview_icon {
+            println!("  icon:        {icon}");
+        }
+        if let Some(path) = &theme.preview_image_path {
+            println!("  image:       {}", path.display());
+        }
+        println!();
+    }
+}
+
 /// The `current` output: active theme plus the resolved effective
 /// mode.
 pub(crate) fn current(current: Option<&ThemeInfo>, effective_mode: EffectiveMode) {
