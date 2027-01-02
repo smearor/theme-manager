@@ -9,6 +9,8 @@
 
 mod apply;
 mod command;
+#[cfg(feature = "cynic")]
+mod cynic_schema;
 mod error;
 mod event;
 mod provider;
@@ -61,6 +63,8 @@ pub use theme::WallpaperFragment;
 pub use theme::WallpaperId;
 pub use validation::Validation;
 
+#[cfg(feature = "cynic")]
+pub use cynic_schema::schema;
 #[cfg(feature = "zbus")]
 pub use sv_dict::SvDict;
 

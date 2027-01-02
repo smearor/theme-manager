@@ -54,6 +54,8 @@ rmcp = { version = "3.5", features = ["server", "macros", "schemars", "transport
 schemars = "1"
 # client + cli (Phase 3)
 cynic = "3"
+futures = "0.3"
+futures-lite = "2"
 graphql-ws-client = "0.11"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 tokio-tungstenite = "0.28"

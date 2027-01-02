@@ -126,3 +126,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tool on the shared `InterfaceAuth`.
 - `theme-managerd --mcp-listen`: binds the MCP endpoint, sharing
   the interface `AuthToken` with GraphQL.
+- `crates/client` (Phase 3.4): the cynic-based GraphQL client.
+  `ThemeManagerClient` covers the full schema surface - queries
+  `themes`/`theme`/`snapshot`/`current`, mutations `set_theme`/
+  `preview_theme`/`set_target_mode`/`set_follow_enabled`/
+  `clear_target_overrides`/`reload`, subscriptions `theme_events`/
+  `state_changes` (each in a single-connection `_stream` variant and
+  a reconnecting variant with 250 ms→5 s backoff). cynic fragments
+  checked against `crates/graphql/schema.graphql` at compile time
+  are selection markers only; the `wire/` types decode the
+  camelCase/`SCREAMING_SNAKE_CASE` responses and convert into model
+  types (the model's own serde names are snake_case/lowercase -
+  `Applied`, `ThemeEvent` reconstructed from the flattened wire
+  shape). `theme-manager-model`'s `cynic` feature carries
+  `use_schema!` + `impl_scalar!` for `ThemeName`/`Label`/
+  `WallpaperId`; enums bind via client-local `*Wire` types (the
+  orphan rule covers `StyleMode`). Transports: reqwest for
+  query/mutation, `graphql-ws-client` over raw `tokio-tungstenite`
+  for subscriptions. Auth resolves through commons `ClientToken`
+  (explicit → `~/.config/theme-manager/client.toml` →
+  `$XDG_RUNTIME_DIR/theme-manager/auth.token`), riding as
+  `Authorization: Bearer` and WS `connection_init` `authToken`.
