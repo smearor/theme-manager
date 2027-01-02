@@ -133,7 +133,7 @@ fn generate_interface_auth() -> miette::Result<InterfaceAuth> {
         Some(path) => token.write(&path).into_diagnostic()?,
         None => warn!("$XDG_RUNTIME_DIR is not set - no auth token written; interface clients cannot read the credential"),
     }
-    Ok(InterfaceAuth { token: Some(token) })
+    Ok(InterfaceAuth::bearer(token))
 }
 
 /// `--apply THEME` (§2.3): rolls the theme out through the

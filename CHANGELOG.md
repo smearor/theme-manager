@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `InterfaceAuth` is a re-export of `smearor-commons-daemon`'s shared
+  type now - constructed via `InterfaceAuth::bearer(token)`/`open()`;
+  `remote_mutation`/`allowed_commands` stay `None`/empty until the
+  mutation policy is adopted.
 - `ApplyTheme` is a two-stage runtime command now (§2.3): the engine
   contributes `begin_apply`/`apply_context`/`record_report`, the
   runtime executes the plan through the `ProviderRegistry` between

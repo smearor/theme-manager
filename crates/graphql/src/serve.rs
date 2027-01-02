@@ -102,6 +102,7 @@ mod tests {
     use std::sync::atomic::AtomicU64;
     use std::sync::atomic::Ordering;
     use std::time::Duration;
+    use smearor_commons_daemon::AuthToken;
     use theme_manager_engine::ConfigFile;
     use theme_manager_engine::Engine;
     use theme_manager_engine::ThemeRegistry;
@@ -124,7 +125,7 @@ named_colors = { accent_color = "#ff6b00" }
     /// Auth with no token - exercises the schema without the
     /// credential layer.
     fn open_auth() -> InterfaceAuth {
-        InterfaceAuth { token: None }
+        InterfaceAuth::open()
     }
 
     /// A runtime/handle pair on a scratch state file - the spawned
@@ -233,8 +234,8 @@ named_colors = { accent_color = "#ff6b00" }
     #[test]
     fn bearer_and_token_checks() {
         use axum::http::HeaderValue;
-        let token = smearor_commons_daemon::AuthToken::generate().expect("token");
-        let auth = InterfaceAuth { token: Some(token.clone()) };
+        let token = AuthToken::generate().expect("token");
+        let auth = InterfaceAuth::bearer(token.clone());
         assert!(!auth.accepts_bearer(None));
         let mut headers = axum::http::HeaderMap::new();
         headers.insert(AUTHORIZATION, HeaderValue::from_str(&format!("Bearer {}", token.as_str())).expect("header"));
