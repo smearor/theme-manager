@@ -28,6 +28,8 @@ pub(crate) struct ThemeInfoFields {
     mode: ThemeModeWire,
     /// `previewIcon` field.
     preview_icon: Option<String>,
+    /// `previewImagePath` field.
+    preview_image_path: Option<String>,
     /// `providers` field.
     providers: Vec<ProviderNameWire>,
     /// `followEnabled` field.
@@ -46,6 +48,8 @@ pub(crate) struct ThemeInfoWire {
     pub mode: ThemeModeWire,
     /// Icon name for previews.
     pub preview_icon: Option<String>,
+    /// Preview image path.
+    pub preview_image_path: Option<String>,
     /// Provider keys this theme has fragments for.
     pub providers: Vec<ProviderNameWire>,
     /// Whether the theme opts into follow mode.
@@ -60,7 +64,7 @@ impl From<ThemeInfoWire> for ThemeInfo {
             mode: wire.mode.into(),
             preview_icon: wire.preview_icon,
             // Server-side preview path - not exposed over the wire.
-            preview_image_path: None,
+            preview_image_path: wire.preview_image_path,
             providers: wire.providers.into_iter().map(ProviderName::from).collect(),
             follow_enabled: wire.follow_enabled,
         }

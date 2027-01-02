@@ -419,6 +419,11 @@ type ThemeInfo {
 	"""
 	previewIcon: String
 	"""
+	Preview image path - a display string so it can cross the
+	GraphQL wire (`Theme` keeps the `PathBuf`).
+	"""
+	previewImagePath: String
+	"""
 	Provider keys this theme has fragments for.
 	"""
 	providers: [ProviderName!]!

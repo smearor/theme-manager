@@ -86,10 +86,7 @@ impl From<&ThemeInfo> for SvDict {
         dict.insert_str("description", info.description.clone());
         dict.insert_str("mode", info.mode.to_string());
         dict.insert_str("preview_icon", info.preview_icon.clone().unwrap_or_default());
-        dict.insert_str(
-            "preview_image_path",
-            info.preview_image_path.as_ref().map(|path| path.display().to_string()).unwrap_or_default(),
-        );
+        dict.insert_str("preview_image_path", info.preview_image_path.clone().unwrap_or_default());
         dict.insert_str_array("providers", info.providers.iter().map(|provider| provider.to_string()));
         dict.insert_variant("follow_enabled", Variant::new(info.follow_enabled));
         dict

@@ -59,7 +59,7 @@ pub(crate) fn themes_verbose(themes: &[ThemeInfo]) {
             println!("  icon:        {icon}");
         }
         if let Some(path) = &theme.preview_image_path {
-            println!("  image:       {}", path.display());
+            println!("  image:       {path}");
         }
         println!();
     }
