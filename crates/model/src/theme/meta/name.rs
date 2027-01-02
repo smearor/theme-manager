@@ -6,6 +6,7 @@ use std::str::FromStr;
 
 /// The unique name of a [`Theme`](crate::Theme) (`"Halloween"`).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[serde(try_from = "String", into = "String")]
 pub struct ThemeName(String);
 

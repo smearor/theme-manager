@@ -22,6 +22,7 @@ smearor-commons-xdg.workspace = true
 theme-manager-engine.workspace = true
 theme-manager-graphql.workspace = true
 theme-manager-dbus.workspace = true
+theme-manager-mcp.workspace = true
 theme-manager-model.workspace = true
 theme-manager-providers.workspace = true
 theme-manager-runtime.workspace = true

@@ -1,0 +1,24 @@
+[package]
+name = "theme-manager-mcp"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "MCP server exposing the theme manager's state as tools and read-only resources."
+
+[dependencies]
+axum.workspace = true
+nix = { version = "0.32", features = ["net"] }
+rmcp.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smearor-commons-daemon = { workspace = true, features = ["axum"] }
+theme-manager-engine.workspace = true
+theme-manager-model = { workspace = true, features = ["schemars"] }
+theme-manager-runtime.workspace = true
+tokio.workspace = true
+tracing.workspace = true

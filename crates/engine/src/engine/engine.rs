@@ -99,6 +99,13 @@ impl Engine {
         }
     }
 
+    /// The resolved `config.toml`/`themes.toml` paths - `None` when
+    /// the engine was built in-process (tests). The MCP read-only
+    /// resources serve these files.
+    pub fn source_paths(&self) -> (Option<&Path>, Option<&Path>) {
+        (self.sources.config_path.as_deref(), self.sources.themes_path.as_deref())
+    }
+
     /// `default_theme` from the config - the daemon applies it after
     /// spawn.
     pub fn default_theme(&self) -> Option<&ThemeName> {

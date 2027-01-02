@@ -103,3 +103,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `PlannedApply`/`ThemeInfo` (with `Json<ResolvedFragment>` payload),
   `scalar!` on `Label`/`WallpaperId`/`ThemeName` (named SDL scalars
   over the string wire form).
+- `crates/mcp` (Phase 3.3): the rmcp interface. Eight tools in three
+  topic `#[tool_router]`s mirror the `ThemeCommand` surface -
+  `theme_list`/`theme_get` project the snapshot's `ThemeInfo`s,
+  `theme_set` resolves on `ThemeApplied` and returns the pretty-JSON
+  `ApplyReport`, `theme_preview` returns the `ApplyPlan` without
+  applying, `theme_set_target_mode`/`theme_clear_target_overrides`/
+  `theme_set_follow`/`theme_reload` confirm through
+  `send_confirmed` (event-less commands return an `Applied`
+  projection - `Option<DomainEvent>` + settled `ThemeSnapshot` -
+  matching the GraphQL `Applied` type). Args use the domain types
+  (`ThemeName`/`Label`/`StyleMode`) behind the model's `schemars`
+  gate. `theme://config`/`theme://themes` resources serve the
+  resolved `config.toml`/`themes.toml` read-only (`Engine::
+  source_paths` snapshots the `Sources` paths before the engine
+  moves into the runtime; mutations go through tools only).
+  `serve_stdio` speaks MCP on stdin/stdout, `serve_http`/`spawn_http`
+  serve the streamable-HTTP transport on `/mcp` under commons'
+  `bearer_auth` middleware - the rmcp `Host` allowlist auto-extends
+  to the local interface IPs on wildcard binds. `McpInterface`
+  adapts to `spawn_interface`; `check_policy` gates every mutating
+  tool on the shared `InterfaceAuth`.
+- `theme-managerd --mcp-listen`: binds the MCP endpoint, sharing
+  the interface `AuthToken` with GraphQL.

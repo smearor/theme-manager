@@ -1,5 +1,5 @@
 use async_graphql::Error;
-use async_graphql::ErrorExtensions;
+use smearor_commons_daemon::graphql_error;
 use theme_manager_engine::EngineError;
 use theme_manager_runtime::DispatchError;
 
@@ -67,7 +67,7 @@ impl GraphqlError {
     /// through it.
     pub fn into_error(self) -> Error {
         let code = self.code();
-        Error::new(self.to_string()).extend_with(move |_, extensions| extensions.set("code", code))
+        graphql_error(code, self)
     }
 }
 

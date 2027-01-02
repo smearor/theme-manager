@@ -21,6 +21,7 @@ use smearor_commons_daemon::sd_notify;
 use smearor_commons_daemon::spawn_interface;
 use smearor_commons_daemon::wait_for_shutdown_and_stopping;
 use smearor_commons_xdg::AppDirs;
+use std::path::Path;
 use std::path::PathBuf;
 use theme_manager_dbus::DbusInterface;
 use theme_manager_engine::APP_NAME;
@@ -29,6 +30,8 @@ use theme_manager_engine::Config;
 use theme_manager_engine::Engine;
 use theme_manager_graphql::GraphqlInterface;
 use theme_manager_graphql::InterfaceAuth;
+use theme_manager_mcp::McpInterface;
+use theme_manager_mcp::ThemeResources;
 use theme_manager_model::ThemeName;
 use theme_manager_providers::ProviderRegistry;
 use theme_manager_runtime::ThemeManagerRuntime;
@@ -65,24 +68,31 @@ fn main() -> miette::Result<()> {
         return run_one_shot(engine, theme);
     }
     let default_theme = engine.default_theme().cloned();
+    // The `theme://` resources read these files - captured before
+    // the engine moves into the runtime.
+    let (config_source, themes_source) = engine.source_paths();
+    let theme_resources = ThemeResources {
+        config: config_source.map(Path::to_path_buf),
+        themes: themes_source.map(Path::to_path_buf),
+    };
     // The auth token only exists when an HTTP interface is bound -
-    // the GraphQL endpoint (and later MCP over HTTP) share it.
+    // the GraphQL endpoint and MCP over HTTP share it.
     let interface_auth = if args.graphql_listen.is_some() || args.mcp_listen.is_some() {
         Some(generate_interface_auth()?)
     } else {
         None
     };
-    if args.mcp_listen.is_some() {
-        warn!("--mcp-listen is declared but the MCP server lands in phase 3");
-    }
     let runtime_tokio = build_tokio_runtime()?;
     runtime_tokio.block_on(async {
         let (runtime, handle) = ThemeManagerRuntime::with_providers(engine, ProviderRegistry::production());
         let mut task = runtime.spawn();
         // Like the runtime below: a failed serve (e.g. address in use)
         // is logged, not propagated - the daemon keeps its engine.
-        if let (Some(addr), Some(auth)) = (args.graphql_listen, interface_auth) {
+        if let (Some(addr), Some(auth)) = (args.graphql_listen, interface_auth.clone()) {
             spawn_interface(GraphqlInterface::new(handle.clone(), addr, auth));
+        }
+        if let (Some(addr), Some(auth)) = (args.mcp_listen, interface_auth) {
+            spawn_interface(McpInterface::new(handle.clone(), addr, auth, theme_resources));
         }
         // `io.smearor.ThemeManager1` on the session bus - a missing
         // bus or a taken name logs, the daemon keeps its engine.
@@ -125,9 +135,9 @@ fn main() -> miette::Result<()> {
 
 /// Issues the ephemeral interface token - written to
 /// `$XDG_RUNTIME_DIR/theme-manager/auth.token` (mode 0600) by
-/// [`AuthToken::issue`] - as the credential GraphQL (and later
-/// MCP-over-HTTP) clients present as `Authorization: Bearer` /
-/// `connection_init` `authToken`.
+/// [`AuthToken::issue`] - as the credential GraphQL and MCP-over-HTTP
+/// clients present as `Authorization: Bearer` / `connection_init`
+/// `authToken`.
 fn generate_interface_auth() -> miette::Result<InterfaceAuth> {
     Ok(InterfaceAuth::bearer(AuthToken::issue(&AppDirs::new(APP_NAME)).into_diagnostic()?))
 }

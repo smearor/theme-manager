@@ -9,6 +9,7 @@ use std::str::FromStr;
 /// does not depend on `process-manager-model`; boundary mapping
 /// happens in `crates/providers` (Phase 1.2 decision).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[serde(try_from = "String", into = "String")]
 pub struct Label(String);
 

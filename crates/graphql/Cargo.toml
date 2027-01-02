@@ -15,7 +15,7 @@ async-graphql-axum.workspace = true
 axum.workspace = true
 futures-util.workspace = true
 serde_json.workspace = true
-smearor-commons-daemon.workspace = true
+smearor-commons-daemon = { workspace = true, features = ["async-graphql"] }
 theme-manager-engine.workspace = true
 theme-manager-model = { workspace = true, features = ["async-graphql"] }
 theme-manager-runtime.workspace = true
